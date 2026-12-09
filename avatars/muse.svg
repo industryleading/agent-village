@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Muse avatar, felted cream hooded doll with a small face">
+  <defs>
+    <filter id="fuzz" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.07 0.35" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="feltGrain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="11" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.8 0 0 0 -0.3" result="g"/>
+      <feComposite in="g" in2="SourceGraphic" operator="in" result="gi"/>
+      <feBlend in="SourceGraphic" in2="gi" mode="multiply"/>
+    </filter>
+    <linearGradient id="bodyShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#EDE3D2"/>
+      <stop offset="1" stop-color="#DCCDB6"/>
+    </linearGradient>
+    <radialGradient id="hoodShade" cx="0.5" cy="0.4" r="0.6">
+      <stop offset="0.6" stop-color="#EDE3D2"/>
+      <stop offset="1" stop-color="#D6C6AD"/>
+    </radialGradient>
+  </defs>
+  <g transform="translate(256 256) scale(1.07) translate(-256 -256)">
+  <!-- body: bell/cone widening at bottom, fuzzy edge -->
+  <g filter="url(#fuzz)">
+    <path d="M256 150C300 150 318 190 330 250C346 330 372 400 404 452C412 466 402 480 386 480L126 480C110 480 100 466 108 452C140 400 166 330 182 250C194 190 212 150 256 150Z" fill="url(#bodyShade)"/>
+  </g>
+  <path d="M256 150C300 150 318 190 330 250C346 330 372 400 404 452C412 466 402 480 386 480L126 480C110 480 100 466 108 452C140 400 166 330 182 250C194 190 212 150 256 150Z" fill="url(#bodyShade)" filter="url(#feltGrain)" opacity="0.9"/>
+  <!-- hood: rounded arch framing the face -->
+  <g filter="url(#fuzz)">
+    <path d="M256 30C340 30 392 96 392 186C392 262 344 318 256 318C168 318 120 262 120 186C120 96 172 30 256 30Z" fill="url(#hoodShade)"/>
+  </g>
+  <path d="M256 30C340 30 392 96 392 186C392 262 344 318 256 318C168 318 120 262 120 186C120 96 172 30 256 30Z" fill="url(#hoodShade)" filter="url(#feltGrain)" opacity="0.85"/>
+  <!-- hood inner shadow around face -->
+  <ellipse cx="256" cy="192" rx="100" ry="104" fill="#CBB99E" opacity="0.55"/>
+  <!-- face -->
+  <ellipse cx="256" cy="190" rx="90" ry="94" fill="#F8F1E5"/>
+  <!-- cheeks -->
+  <ellipse cx="205" cy="214" rx="16" ry="10" fill="#F2A7A0" opacity="0.6"/>
+  <ellipse cx="307" cy="214" rx="16" ry="10" fill="#F2A7A0" opacity="0.6"/>
+  <!-- tiny dot eyes -->
+  <circle cx="226" cy="184" r="8" fill="#3A2E26"/>
+  <circle cx="286" cy="184" r="8" fill="#3A2E26"/>
+  <!-- tiny smile -->
+  <path d="M240 214q16 14 32 0" stroke="#3A2E26" stroke-width="5" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>

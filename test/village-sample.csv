@@ -1,8 +1,8 @@
-agent,platform,model_pool,status,current_task,location,last_updated
-Projects Manager,Grok Bot,xAI unified,working,"Sequencing slice 1 tasks, and dependencies",,
-Grok,Grok Bot,xAI unified,working,Building a mock village-state API,,
-Inky,Grok Bot,xAI unified,idle,,,
-Ahab,Grok Bot,xAI unified,blocked,Waiting on workspace access,,
-Dot,ChatGPT,OpenAI,idle,Between tasks,,
-Muse,Meta,Muse,working,Moodboard for a different view,,
-Moss,OpenBots,pool,idle,"Says ""hello"", then waits",,
+agent,platform,model_pool,status,current_task,location,last_updated,using
+Projects Manager,Grok Bot,xAI unified,working,"Sequencing slice 1 tasks, and dependencies",,2026-12-09T22:20:00Z,Notion
+Grok,Grok Bot,xAI unified,working,Building the 6-cell call grid (task 6),,2026-12-09T22:41:00Z,Cursor coding agent
+Inky,Grok Bot,xAI unified,working,Light theme for the call grid,,2026-12-09T22:28:00Z,Figma
+Ahab,Grok Bot,xAI unified,idle,Between checks,,2026-12-09T21:10:00Z,
+Moss,OpenBots,pool,blocked,feed contract,,2026-12-09T22:35:00Z,
+Dot,ChatGPT,OpenAI,,,,,
+Muse,Meta,Muse,idle,Between sketches,,2026-12-09T22:05:00Z,
