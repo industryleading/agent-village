@@ -93,6 +93,7 @@
     flex: none;
   }
   .avatar.cloud { background: var(--cloud); }
+  .avatar.grok { background: #5a6f8e; }
   .avatar.scene { display: block; overflow: hidden; }
   .avatar svg,
   .avatar img {
@@ -178,7 +179,7 @@
   var POLL_MS = 3 * 60 * 1000;
   var CELLS = [
     { name: "Projects Manager", avatar: "bubble", src: "avatars/projects-manager.svg" },
-    { name: "Grok", avatar: "bubble", src: "avatars/grok.svg" },
+    { name: "Grok", avatar: "bubble", src: "avatars/grok.svg", plate: "grok" },
     { name: "Inky", avatar: "bubble", src: "avatars/inky.svg" },
     { name: "Ahab", avatar: "bubble", src: "avatars/ahab.svg" },
     { name: "The Founder", avatar: "founder", src: "avatars/founder.svg" },
@@ -237,7 +238,7 @@
       var article = document.createElement("article");
       article.className = "tile" + (cell.avatar === "founder" ? " presence" : "");
       var face = document.createElement("div");
-      face.className = "avatar" + (cell.avatar === "cloud" ? " cloud" : "") + (cell.avatar === "founder" ? " scene" : "");
+      face.className = "avatar" + (cell.avatar === "cloud" ? " cloud" : "") + (cell.avatar === "founder" ? " scene" : "") + (cell.plate ? " " + cell.plate : "");
       if (cell.avatar === "cloud") face.innerHTML = cloud();
       else face.appendChild(portrait(cell));
       var name = document.createElement("h2");
