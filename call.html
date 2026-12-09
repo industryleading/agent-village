@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Village · Call</title>
+<style>
+  :root {
+    --bg: #0b1524;
+    --tile: #13283f;
+    --line: #2a4668;
+    --text: #f4f7fb;
+    --muted: #c5d2e4;
+    --faint: #8ea0b8;
+    --plate: #183152;
+    --cloud: #b7dff8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    flex-wrap: wrap;
+    padding: 14px 20px;
+    border-bottom: 1px solid #1c3352;
+  }
+  .brand { display: flex; align-items: baseline; gap: 10px; }
+  h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
+  .view { margin: 0; color: var(--faint); font-size: 14px; }
+  .tools { display: flex; align-items: center; gap: 12px; margin-left: auto; flex-wrap: wrap; }
+  .meta, .note { margin: 0; font-size: 13px; color: var(--faint); }
+  .note { color: #ffb4b0; }
+  .sample {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #ffd7b0;
+    border: 1px dashed #c56a2a;
+    border-radius: 999px;
+    padding: 3px 8px;
+  }
+  button {
+    background: var(--text);
+    color: #0b1628;
+    border: 0;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button:hover { background: #fff; }
+  button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  button:disabled { opacity: 0.6; cursor: default; }
+  main {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 18px 20px 32px;
+  }
+  .tile {
+    background: var(--tile);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px 16px 18px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+  }
+  .avatar {
+    width: 148px;
+    height: 148px;
+    border-radius: 32px;
+    background: var(--plate);
+    display: grid;
+    place-items: center;
+    margin-bottom: 14px;
+    flex: none;
+  }
+  .avatar.cloud { background: var(--cloud); }
+  .avatar svg { width: 120px; height: 120px; display: block; }
+  h2 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
+  .status, .task { margin: 0; width: 100%; overflow-wrap: anywhere; }
+  .status {
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .status.is-empty, .task.is-empty {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 500;
+    color: var(--faint);
+  }
+  .status[data-state="working"] { color: #3dce8b; }
+  .status[data-state="blocked"] { color: #ff6b6b; }
+  .status[data-state="idle"] { color: #f2b33d; }
+  .status[data-state="unknown"] { color: #b7a6ff; }
+  .task {
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 1.35;
+    color: var(--muted);
+  }
+  noscript .note { padding: 12px 20px; }
+  @media (max-width: 860px) {
+    main { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    main { grid-template-columns: 1fr; }
+    .avatar { width: 128px; height: 128px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Agent Village</h1>
+    <p class="view">Call</p>
+  </div>
+  <div class="tools">
+    <p id="sample" class="sample" hidden>Sample data</p>
+    <p id="updated" class="meta">Last updated —</p>
+    <p id="note" class="note" role="status" hidden>couldn't refresh</p>
+    <button type="button" id="refresh">Refresh</button>
+  </div>
+</header>
+<main id="grid"></main>
+<noscript><p class="note">JavaScript is required to load the call.</p></noscript>
+<script>
+(function () {
+  // Village tab, CSV export. Read-only. ?csv= points at another CSV (see test/).
+  var SHEET_CSV = "https://docs.google.com/spreadsheets/d/1ktJ2a4_Y-O-Fa6QMUvo7TZYQpgFpQkI3IZ4I6LtKx6Q/gviz/tq?tqx=out:csv&sheet=Village";
+  var POLL_MS = 3 * 60 * 1000;
+  var CELLS = [
+    { name: "Projects Manager", avatar: "bubble", color: "#E8318A" },
+    { name: "Grok", avatar: "bubble", color: "#111" },
+    { name: "Inky", avatar: "bubble", color: "#2E86F0" },
+    { name: "Ahab", avatar: "bubble", color: "#22C07A" },
+    { name: "The Founder", avatar: "founder" },
+    { name: "Dot", avatar: "cloud" }
+  ];
+
+  var params = new URLSearchParams(location.search);
+  var source = params.get("csv") || SHEET_CSV;
+  var grid = document.getElementById("grid");
+  var updated = document.getElementById("updated");
+  var note = document.getElementById("note");
+  var button = document.getElementById("refresh");
+  var lastMap = new Map();
+  var controller = null;
+  var ticket = 0;
+
+  if (params.get("csv")) document.getElementById("sample").hidden = false;
+
+  function bubble(color) {
+    var rim = color === "#111" ? ' stroke="#8b97a8" stroke-width="2.5"' : "";
+    return '<svg viewBox="0 0 120 120" aria-hidden="true">' +
+      '<ellipse cx="60" cy="64" rx="38" ry="34" fill="' + color + '"' + rim + '/>' +
+      '<ellipse cx="46" cy="50" rx="10" ry="6.5" fill="#ffffff" opacity="0.9"/>' +
+      "</svg>";
+  }
+
+  function founder() {
+    return '<svg viewBox="0 0 120 120" aria-hidden="true">' +
+      '<ellipse cx="60" cy="62" rx="34" ry="44" fill="#DDB59A"/>' +
+      '<ellipse cx="46" cy="58" rx="11" ry="14" fill="#ffffff" stroke="#111111" stroke-width="2.2"/>' +
+      '<ellipse cx="76" cy="58" rx="11" ry="14" fill="#ffffff" stroke="#111111" stroke-width="2.2"/>' +
+      "</svg>";
+  }
+
+  function cloud() {
+    return '<svg viewBox="0 0 120 120" aria-hidden="true">' +
+      '<g fill="#ffffff">' +
+      '<circle cx="38" cy="72" r="16"/>' +
+      '<circle cx="56" cy="60" r="22"/>' +
+      '<circle cx="80" cy="64" r="18"/>' +
+      '<circle cx="96" cy="76" r="13"/>' +
+      '<ellipse cx="64" cy="80" rx="38" ry="18"/>' +
+      "</g>" +
+      '<ellipse cx="54" cy="70" rx="3.4" ry="4.8" fill="#111111"/>' +
+      '<ellipse cx="72" cy="70" rx="3.4" ry="4.8" fill="#111111"/>' +
+      "</svg>";
+  }
+
+  function avatarSvg(cell) {
+    if (cell.avatar === "founder") return founder();
+    if (cell.avatar === "cloud") return cloud();
+    return bubble(cell.color);
+  }
+
+  function line(cls, value) {
+    var p = document.createElement("p");
+    p.className = cls + (value ? "" : " is-empty");
+    if (cls === "status" && value) p.dataset.state = value.toLowerCase();
+    p.textContent = value || "—";
+    return p;
+  }
+
+  function render(map) {
+    var tiles = CELLS.map(function (cell) {
+      var article = document.createElement("article");
+      article.className = "tile" + (cell.avatar === "founder" ? " presence" : "");
+      var face = document.createElement("div");
+      face.className = "avatar" + (cell.avatar === "cloud" ? " cloud" : "");
+      face.innerHTML = avatarSvg(cell);
+      var name = document.createElement("h2");
+      name.textContent = cell.name;
+      article.append(face, name);
+      if (cell.avatar === "founder") return article;
+      var row = map.get(cell.name);
+      article.append(
+        line("status", row ? row.status : ""),
+        line("task", row ? row.task : "")
+      );
+      return article;
+    });
+    grid.replaceChildren.apply(grid, tiles);
+  }
+
+  function parseCsv(text) {
+    var rows = [];
+    var row = [];
+    var field = "";
+    var quoted = false;
+    var i = 0;
+    text = String(text).replace(/^\uFEFF/, "");
+    while (i < text.length) {
+      var c = text.charAt(i);
+      if (quoted) {
+        if (c === '"') {
+          if (text.charAt(i + 1) === '"') {
+            field += '"';
+            i += 2;
+            continue;
+          }
+          quoted = false;
+          i += 1;
+          continue;
+        }
+        field += c;
+        i += 1;
+        continue;
+      }
+      if (c === '"') { quoted = true; i += 1; continue; }
+      if (c === ",") { row.push(field); field = ""; i += 1; continue; }
+      if (c === "\n") { row.push(field); rows.push(row); row = []; field = ""; i += 1; continue; }
+      if (c === "\r") { i += 1; continue; }
+      field += c;
+      i += 1;
+    }
+    if (field.length || row.length) {
+      row.push(field);
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  function rowsToMap(text) {
+    var table = parseCsv(text);
+    if (!table.length) throw new Error("empty csv");
+    var header = table[0].map(function (h) { return h.trim(); });
+    var agentI = header.indexOf("agent");
+    var statusI = header.indexOf("status");
+    var taskI = header.indexOf("current_task");
+    if (agentI < 0 || statusI < 0 || taskI < 0) throw new Error("missing columns");
+    var map = new Map();
+    for (var r = 1; r < table.length; r++) {
+      var cols = table[r];
+      var name = (cols[agentI] || "").trim();
+      if (!name || name === "The Founder") continue;
+      map.set(name, {
+        status: (cols[statusI] || "").trim(),
+        task: (cols[taskI] || "").trim()
+      });
+    }
+    return map;
+  }
+
+  function showNote() {
+    note.hidden = false;
+  }
+
+  function bust(url) {
+    var absolute = new URL(url, location.href);
+    absolute.searchParams.set("_", String(Date.now()));
+    return absolute.href;
+  }
+
+  function refresh() {
+    if (controller) controller.abort();
+    controller = new AbortController();
+    var signal = controller.signal;
+    var mine = ++ticket;
+    fetch(bust(source), { cache: "no-store", credentials: "omit", signal: signal })
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.text();
+      })
+      .then(function (text) {
+        if (mine !== ticket) return;
+        lastMap = rowsToMap(text);
+        render(lastMap);
+        note.hidden = true;
+        updated.textContent = "Last updated " + new Date().toLocaleTimeString([], {
+          hour: "numeric",
+          minute: "2-digit"
+        });
+      })
+      .catch(function (err) {
+        if (mine !== ticket) return;
+        if (err && err.name === "AbortError") return;
+        showNote();
+      });
+  }
+
+  render(lastMap);
+  button.addEventListener("click", refresh);
+  refresh();
+  setInterval(refresh, POLL_MS);
+})();
+</script>
+</body>
+</html>
