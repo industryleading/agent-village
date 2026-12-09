@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="The Founder avatar, cutout on transparent background"><defs><linearGradient id="suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#143a68"/><stop offset="1" stop-color="#0c2444"/></linearGradient></defs>
+  <g id="character">
+    <!-- torso -->
+    <path d="M62 512C62 420 128 384 256 384s194 36 194 128z" fill="url(#suit)" stroke="#0b1220" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M150 402q106 26 212 0" stroke="#ffffff" stroke-opacity=".18" stroke-width="6" fill="none"/>
+    <!-- shirt + tie -->
+    <path d="M204 388l52 80 52-80z" fill="#f8f4ea" stroke="#0b1220" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M204 388l30 34-22 16-12-30z" fill="#e6e0d2" stroke="#0b1220" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M308 388l-30 34 22 16 12-30z" fill="#e6e0d2" stroke="#0b1220" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M243 410h26l7 70-20 26-20-26z" fill="#C56A2A" stroke="#0b1220" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M238 404h40l-6 16h-28z" fill="#d97a36" stroke="#0b1220" stroke-width="6" stroke-linejoin="round"/>
+    <!-- neck -->
+    <path d="M222 330h68v62q-34 22-68 0z" fill="#dca57c" stroke="#0b1220" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M222 344q34 26 68 0v-10h-68z" fill="#c48a62" opacity=".55"/>
+    <!-- ears -->
+    <ellipse cx="150" cy="262" rx="15" ry="26" fill="#dca57c" stroke="#0b1220" stroke-width="7"/>
+    <ellipse cx="362" cy="262" rx="15" ry="26" fill="#dca57c" stroke="#0b1220" stroke-width="7"/>
+    <!-- head -->
+    <ellipse cx="256" cy="236" rx="108" ry="118" fill="#eab990" stroke="#0b1220" stroke-width="9"/>
+    <!-- headset band: sits on the hair like the original tile, outline underneath -->
+    <path d="M140 226q-8-116 116-116t116 116" fill="none" stroke="#0b1220" stroke-width="26" stroke-linecap="round"/>
+    <path d="M140 226q-8-116 116-116t116 116" fill="none" stroke="#1c1a17" stroke-width="15" stroke-linecap="round"/>
+    <!-- hair -->
+    <path d="M146 222q-8-116 110-116t110 116q-28-66-110-66t-110 66z" fill="#3a2a20" stroke="#0b1220" stroke-width="8" stroke-linejoin="round"/>
+    <!-- brows -->
+    <path d="M192 212q22-12 46-2M274 210q24-10 46 2" stroke="#3a2a20" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <!-- eyes -->
+    <ellipse cx="216" cy="240" rx="11" ry="14" fill="#2a1d14"/>
+    <ellipse cx="296" cy="240" rx="11" ry="14" fill="#2a1d14"/>
+    <circle cx="220" cy="235" r="4" fill="#fff"/>
+    <circle cx="300" cy="235" r="4" fill="#fff"/>
+    <!-- nose -->
+    <path d="M252 252q-9 26 4 30q8 2 12-4" stroke="#b9805c" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <!-- cheeks -->
+    <ellipse cx="192" cy="278" rx="18" ry="10" fill="#e88a6a" opacity=".38"/>
+    <ellipse cx="320" cy="278" rx="18" ry="10" fill="#e88a6a" opacity=".38"/>
+    <!-- smile -->
+    <path d="M214 294q42 36 84 0q-42 14-84 0z" fill="#8a3b2b" stroke="#8a3b2b" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M226 300q30 8 60 0q-30 5-60 0z" fill="#fff" opacity=".9"/>
+    <rect x="118" y="232" width="32" height="66" rx="13" fill="#1c1a17" stroke="#0b1220" stroke-width="5"/>
+    <rect x="362" y="232" width="32" height="66" rx="13" fill="#1c1a17" stroke="#0b1220" stroke-width="5"/>
+    <rect x="126" y="244" width="8" height="42" rx="4" fill="#3a4150"/>
+    <path d="M134 296q6 50 84 48" fill="none" stroke="#1c1a17" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="222" cy="344" r="14" fill="#C56A2A" stroke="#0b1220" stroke-width="6"/>
+  </g>
+</svg>

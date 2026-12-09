@@ -93,7 +93,20 @@
     flex: none;
   }
   .avatar.cloud { background: var(--cloud); }
-  .avatar svg { width: 120px; height: 120px; display: block; }
+  .avatar.scene { display: block; overflow: hidden; }
+  .avatar svg,
+  .avatar img {
+    width: 120px;
+    height: 120px;
+    display: block;
+    object-fit: contain;
+  }
+  .avatar.scene img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 32px;
+  }
   h2 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
   .status, .task { margin: 0; width: 100%; overflow-wrap: anywhere; }
   .status {
@@ -164,11 +177,11 @@
   var SHEET_CSV = "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?tqx=out:csv&sheet=Village";
   var POLL_MS = 3 * 60 * 1000;
   var CELLS = [
-    { name: "Projects Manager", avatar: "bubble", color: "#E8318A" },
-    { name: "Grok", avatar: "bubble", color: "#111" },
-    { name: "Inky", avatar: "bubble", color: "#2E86F0" },
-    { name: "Ahab", avatar: "bubble", color: "#22C07A" },
-    { name: "The Founder", avatar: "founder" },
+    { name: "Projects Manager", avatar: "bubble", src: "avatars/projects-manager.svg" },
+    { name: "Grok", avatar: "bubble", src: "avatars/grok.svg" },
+    { name: "Inky", avatar: "bubble", src: "avatars/inky.svg" },
+    { name: "Ahab", avatar: "bubble", src: "avatars/ahab.svg" },
+    { name: "The Founder", avatar: "founder", src: "avatars/founder.svg" },
     { name: "Dot", avatar: "cloud" }
   ];
 
@@ -187,22 +200,6 @@
 
   if (fixture) document.getElementById("sample").hidden = false;
 
-  function bubble(color) {
-    var rim = color === "#111" ? ' stroke="#8b97a8" stroke-width="2.5"' : "";
-    return '<svg viewBox="0 0 120 120" aria-hidden="true">' +
-      '<ellipse cx="60" cy="64" rx="38" ry="34" fill="' + color + '"' + rim + '/>' +
-      '<ellipse cx="46" cy="50" rx="10" ry="6.5" fill="#ffffff" opacity="0.9"/>' +
-      "</svg>";
-  }
-
-  function founder() {
-    return '<svg viewBox="0 0 120 120" aria-hidden="true">' +
-      '<ellipse cx="60" cy="62" rx="34" ry="44" fill="#DDB59A"/>' +
-      '<ellipse cx="46" cy="58" rx="11" ry="14" fill="#ffffff" stroke="#111111" stroke-width="2.2"/>' +
-      '<ellipse cx="76" cy="58" rx="11" ry="14" fill="#ffffff" stroke="#111111" stroke-width="2.2"/>' +
-      "</svg>";
-  }
-
   function cloud() {
     return '<svg viewBox="0 0 120 120" aria-hidden="true">' +
       '<g fill="#ffffff">' +
@@ -217,10 +214,11 @@
       "</svg>";
   }
 
-  function avatarSvg(cell) {
-    if (cell.avatar === "founder") return founder();
-    if (cell.avatar === "cloud") return cloud();
-    return bubble(cell.color);
+  function portrait(cell) {
+    var img = document.createElement("img");
+    img.src = cell.src;
+    img.alt = cell.name;
+    return img;
   }
 
   function line(cls, value) {
@@ -239,8 +237,9 @@
       var article = document.createElement("article");
       article.className = "tile" + (cell.avatar === "founder" ? " presence" : "");
       var face = document.createElement("div");
-      face.className = "avatar" + (cell.avatar === "cloud" ? " cloud" : "");
-      face.innerHTML = avatarSvg(cell);
+      face.className = "avatar" + (cell.avatar === "cloud" ? " cloud" : "") + (cell.avatar === "founder" ? " scene" : "");
+      if (cell.avatar === "cloud") face.innerHTML = cloud();
+      else face.appendChild(portrait(cell));
       var name = document.createElement("h2");
       name.textContent = cell.name;
       article.append(face, name);
