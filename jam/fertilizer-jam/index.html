@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Sole Fertilizer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%233cba6a'/%3E%3C/svg%3E">
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    touch-action: none;
+    overscroll-behavior: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  body {
+    position: fixed;
+    inset: 0;
+    font-family: system-ui, sans-serif;
+    color: #23402a;
+    background: #f4f0e6;
+  }
+  #app {
+    position: relative;
+    height: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding:
+      env(safe-area-inset-top)
+      env(safe-area-inset-right)
+      env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
+  }
+  #top { flex: none; padding: 8px 14px 0; }
+  #timer {
+    height: 10px;
+    border-radius: 99px;
+    background: #e5dcc8;
+    overflow: hidden;
+  }
+  #timer-fill {
+    height: 100%;
+    width: 100%;
+    transform-origin: left center;
+    background: linear-gradient(90deg, #f0b429, #3cba6a);
+  }
+  #height {
+    margin: 4px 0 0;
+    text-align: center;
+    font-weight: 800;
+    font-size: clamp(22px, 6.2vh, 64px);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: #1c5c32;
+    font-variant-numeric: tabular-nums;
+  }
+  #height span { font-size: 0.42em; margin-left: 0.12em; font-weight: 700; color: #5d8a66; }
+  #stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    background: linear-gradient(#f7f4ec 0%, #f3f0e6 55%, #dceebc 100%);
+    overflow: hidden;
+  }
+  #sun {
+    position: absolute;
+    top: 6px;
+    right: 12px;
+    width: clamp(22px, 6vh, 48px);
+    height: clamp(22px, 6vh, 48px);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff8d0, #ffd25a 45%, #f5b132);
+    box-shadow: 0 0 0 7px rgba(255, 214, 90, 0.28), 0 0 22px rgba(255, 190, 60, 0.5);
+    z-index: 0;
+  }
+  #world { position: absolute; inset: 0; z-index: 1; }
+  #growth {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% calc(100% - var(--soil, 70px));
+    pointer-events: none;
+  }
+  #stem {
+    position: absolute;
+    left: 50%;
+    bottom: var(--soil, 70px);
+    width: clamp(16px, 2.4vw, 26px);
+    height: 0;
+    translate: -50% 0;
+    border-radius: 40px 40px 8px 8px;
+    background: linear-gradient(90deg, #1d7632 0%, #3eaf4e 32%, #c4f2a8 46%, #3eaf4e 60%, #18662c 100%);
+    z-index: 2;
+  }
+  #stem::after {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    width: 14px;
+    height: 14px;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #e7ffc8, #7dce62);
+  }
+  body.bloom #stem::after { display: none; }
+  .leaf {
+    position: absolute;
+    left: 50%;
+    width: 42px;
+    height: 18px;
+    background: linear-gradient(160deg, #e4f9a4, #3aaa44 55%, #217a34);
+    z-index: 3;
+  }
+  .leaf::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    width: 10px;
+    height: 4px;
+    background: #2a8a38;
+  }
+  .leaf.left {
+    border-radius: 2px 80% 4px 80%;
+    transform: translate(-108%, 50%) rotate(-18deg);
+  }
+  .leaf.left::before { right: -4px; }
+  .leaf.right {
+    border-radius: 80% 2px 80% 4px;
+    transform: translate(8%, 50%) rotate(18deg);
+  }
+  .leaf.right::before { left: -4px; }
+  #flower {
+    position: absolute;
+    left: 50%;
+    width: 52px;
+    height: 52px;
+    translate: -50% 24%;
+    display: none;
+    z-index: 4;
+  }
+  #flower.show { display: block; }
+  #flower svg { display: block; width: 100%; height: 100%; }
+  #ring {
+    position: absolute;
+    left: 50%;
+    bottom: var(--soil, 70px);
+    width: 110px;
+    height: 32px;
+    translate: -50% 50%;
+    border-radius: 50%;
+    border: 4px solid rgba(150, 210, 70, 0.4);
+    pointer-events: none;
+    z-index: 5;
+  }
+  #drops {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--soil, 70px) + 6px);
+    width: 28px;
+    height: 36px;
+    translate: -50% 0;
+    z-index: 6;
+    pointer-events: none;
+  }
+  #drops i {
+    position: absolute;
+    left: 10px;
+    bottom: 0;
+    width: 7px;
+    height: 10px;
+    border-radius: 50%;
+    background: #d6ad4e;
+    opacity: 0;
+  }
+  #drops i:nth-child(2) { left: 18px; }
+  #drops i:nth-child(3) { left: 1px; }
+  body.pouring #drops i { animation: drip 0.48s linear infinite; }
+  #drops i:nth-child(2) { animation-delay: 0.16s; }
+  #drops i:nth-child(3) { animation-delay: 0.32s; }
+  @keyframes drip {
+    0% { transform: translateY(-26px); opacity: 0; }
+    20% { opacity: 1; }
+    100% { transform: translateY(12px); opacity: 0; }
+  }
+  #puddle {
+    position: absolute;
+    left: 50%;
+    bottom: 2px;
+    width: 48px;
+    height: 16px;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 50%, #c4783a 0%, #8d4e22 52%, #6a3816 74%, transparent 80%);
+    opacity: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  #pot {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: clamp(118px, 34vw, 188px);
+    translate: -50% 0;
+    z-index: 3;
+    filter: drop-shadow(0 8px 0 rgba(120, 80, 30, 0.12));
+  }
+  #pot svg { display: block; width: 100%; height: auto; }
+  #roots {
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+    animation: breathe 2.6s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%, 100% { transform: scaleY(0.94); }
+    50% { transform: scaleY(1.08); }
+  }
+  #controls {
+    position: relative;
+    flex: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2px 12px 0;
+  }
+  #tank-wrap {
+    position: absolute;
+    left: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    width: 52px;
+  }
+  #tank {
+    width: 20px;
+    height: clamp(32px, 7vh, 52px);
+    border: 2px solid #c4844a;
+    border-radius: 6px 6px 8px 8px;
+    background: #f3ead8;
+    position: relative;
+    overflow: hidden;
+  }
+  #tank-fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 100%;
+    background: linear-gradient(#d6ef86, #4ea23c);
+  }
+  #tank-num {
+    font-size: 13px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: #8a5a32;
+    line-height: 1.1;
+  }
+  #tank-caption {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #a07848;
+    line-height: 1;
+  }
+  #pour {
+    appearance: none;
+    width: clamp(64px, 18vh, 132px);
+    height: clamp(64px, 18vh, 132px);
+    border: none;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #9aeb86, #2f9e44 46%, #1d7a34);
+    color: #fff;
+    font: inherit;
+    font-weight: 800;
+    font-size: clamp(15px, 2.4vh, 22px);
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    box-shadow: 0 7px 0 #145c28, inset 0 -6px 0 rgba(0, 0, 0, 0.08);
+  }
+  #pour.held {
+    background: radial-gradient(circle at 35% 30%, #86d874, #278a3a 50%, #16662c);
+    box-shadow: inset 0 6px 0 rgba(0, 0, 0, 0.16), 0 7px 0 #145c28;
+  }
+  #pour:disabled { opacity: 0.45; }
+  #pour:focus-visible { outline: 3px solid #1e4d2b; outline-offset: 3px; }
+  #hint {
+    flex: none;
+    margin: 4px 12px 8px;
+    min-height: 1.15em;
+    text-align: center;
+    font-size: clamp(12px, 2vh, 15px);
+    color: #5c6d58;
+  }
+  #hint[hidden] { display: block; visibility: hidden; }
+  #end {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    align-items: center;
+    justify-content: center;
+    background: rgba(244, 240, 230, 0.42);
+    padding: 16px;
+  }
+  #end.show { display: flex; }
+  #card {
+    width: min(520px, 100%);
+    background: rgba(255, 253, 248, 0.96);
+    border: 3px solid #eadcbe;
+    border-radius: 22px;
+    padding: 18px 20px 16px;
+    text-align: center;
+    box-shadow: 0 16px 40px rgba(80, 50, 20, 0.14);
+  }
+  #tier {
+    margin: 0 0 6px;
+    font-size: clamp(28px, 6vh, 48px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #1c6b34;
+    line-height: 1.05;
+  }
+  #stats {
+    margin: 0;
+    font-size: clamp(14px, 2.3vh, 18px);
+    color: #3e5444;
+    line-height: 1.35;
+  }
+  #again {
+    appearance: none;
+    margin-top: 14px;
+    border: none;
+    border-radius: 999px;
+    padding: 12px 22px;
+    background: #2f9e44;
+    color: #fff;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #1c6b30;
+  }
+  #again:focus-visible { outline: 3px solid #1e4d2b; outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    #roots, #drops i { animation: none !important; }
+  }
+  @media (max-height: 420px) {
+    #top { padding-top: 4px; }
+    #hint { margin-bottom: 4px; }
+    #tank-caption { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <div id="timer" role="progressbar" aria-label="Time left" aria-valuemin="0" aria-valuemax="30" aria-valuenow="30">
+      <div id="timer-fill"></div>
+    </div>
+    <div id="height" aria-live="polite"><b id="cm">0</b> <span>cm</span></div>
+  </div>
+  <div id="stage">
+    <div id="sun"></div>
+    <div id="world">
+      <div id="puddle"></div>
+      <div id="growth">
+        <div id="stem"></div>
+        <div id="leaves"></div>
+        <div id="flower">
+          <svg viewBox="0 0 80 80" aria-hidden="true">
+            <g fill="#ff7b9c">
+              <ellipse cx="40" cy="16" rx="10" ry="14"/>
+              <ellipse cx="40" cy="16" rx="10" ry="14" transform="rotate(72 40 40)"/>
+              <ellipse cx="40" cy="16" rx="10" ry="14" transform="rotate(144 40 40)"/>
+              <ellipse cx="40" cy="16" rx="10" ry="14" transform="rotate(216 40 40)"/>
+              <ellipse cx="40" cy="16" rx="10" ry="14" transform="rotate(288 40 40)"/>
+            </g>
+            <circle cx="40" cy="40" r="8" fill="#ffe566"/>
+            <circle cx="40" cy="40" r="3.5" fill="#f0b429"/>
+          </svg>
+        </div>
+      </div>
+      <div id="ring"></div>
+      <div id="drops" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div id="pot">
+        <svg viewBox="0 0 200 130" aria-hidden="true">
+          <defs>
+            <linearGradient id="cu" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#8a4518"/>
+              <stop offset="0.22" stop-color="#f0b27a"/>
+              <stop offset="0.5" stop-color="#d4844a"/>
+              <stop offset="0.74" stop-color="#a85a28"/>
+              <stop offset="1" stop-color="#6e3414"/>
+            </linearGradient>
+          </defs>
+          <path d="M28 42 H172 L154 114 Q100 128 46 114 Z" fill="url(#cu)"/>
+          <rect x="36" y="74" width="128" height="12" rx="2" fill="#f3c898" opacity="0.35"/>
+          <ellipse cx="100" cy="42" rx="80" ry="18" fill="#efb07a"/>
+          <ellipse cx="100" cy="42" rx="64" ry="12" fill="#6b4226"/>
+          <ellipse cx="100" cy="44" rx="50" ry="8" fill="#4a2c18"/>
+          <ellipse cx="76" cy="36" rx="22" ry="5" fill="#ffe1c2" opacity="0.7"/>
+          <g id="roots" fill="none" stroke="#efd0a8" stroke-linecap="round">
+            <path d="M84 48 C76 68 66 78 56 90" stroke-width="3.5"/>
+            <path d="M100 50 C104 72 118 84 128 96" stroke-width="3.5"/>
+            <path d="M116 48 C128 64 138 72 146 80" stroke-width="3"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <div id="controls">
+    <div id="tank-wrap">
+      <div id="tank" role="meter" aria-label="Fertilizer tank" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+        <div id="tank-fill"></div>
+      </div>
+      <div id="tank-num">100</div>
+      <div id="tank-caption">tank</div>
+    </div>
+    <button id="pour" type="button" aria-pressed="false">POUR</button>
+  </div>
+  <p id="hint">Hold POUR to feed the roots</p>
+  <div id="end">
+    <div id="card">
+      <p id="tier"></p>
+      <p id="stats"></p>
+      <button id="again" type="button">Play Again</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  const POUR_RATE = 10;
+  const TANK_MAX = 100;
+  const ROUND = 30;
+
+  const pourBtn = document.getElementById('pour');
+  const hint = document.getElementById('hint');
+  const end = document.getElementById('end');
+  const tierEl = document.getElementById('tier');
+  const stats = document.getElementById('stats');
+  const again = document.getElementById('again');
+  const cmEl = document.getElementById('cm');
+  const stem = document.getElementById('stem');
+  const leaves = document.getElementById('leaves');
+  const flower = document.getElementById('flower');
+  const ring = document.getElementById('ring');
+  const puddle = document.getElementById('puddle');
+  const pot = document.getElementById('pot');
+  const world = document.getElementById('world');
+  const growth = document.getElementById('growth');
+  const tankFill = document.getElementById('tank-fill');
+  const tankNum = document.getElementById('tank-num');
+  const tankMeter = document.getElementById('tank');
+  const timer = document.getElementById('timer');
+  const timerFill = document.getElementById('timer-fill');
+
+  let state = 'idle';
+  let tank = TANK_MAX;
+  let absorbed = 0;
+  let poured = 0;
+  let waste = 0;
+  let timeLeft = ROUND;
+  let pointerDown = false;
+  let spaceDown = false;
+  let pid = null;
+  let holding = false;
+  let last = 0;
+  let maxStem = 120;
+  let lastHunger = 8;
+  let phase0 = 0;
+  let drift = 0;
+  let baseOmega = 1;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function efficiencyPercent(absorbedAmt, pouredAmt) {
+    if (!(pouredAmt > 0)) return 0;
+    return Math.round((absorbedAmt / pouredAmt) * 100);
+  }
+
+  function tierName(cm) {
+    if (cm >= 85) return 'Sky Tree';
+    if (cm >= 65) return 'Beanstalk';
+    if (cm >= 40) return 'Shrub';
+    return 'Sprout';
+  }
+
+  function rerollHunger() {
+    phase0 = Math.random() * Math.PI * 2;
+    drift = Math.random() * Math.PI * 2;
+    const period = 3.7 + Math.random() * 0.6;
+    baseOmega = (Math.PI * 2) / period;
+  }
+
+  function sampleHunger(t) {
+    const angle = phase0 + baseOmega * t + 0.5 * Math.sin(0.41 * t + drift);
+    return 8 + 6 * Math.sin(angle);
+  }
+
+  function syncHold() {
+    holding = state === 'play' && (pointerDown || spaceDown);
+    pourBtn.classList.toggle('held', holding);
+    pourBtn.setAttribute('aria-pressed', holding ? 'true' : 'false');
+  }
+
+  function maybeStart() {
+    if (state !== 'idle') return;
+    state = 'play';
+    last = performance.now();
+    hint.hidden = true;
+    syncHold();
+  }
+
+  function pressPointer(e) {
+    if (state === 'end' || pid !== null) return;
+    if (e.cancelable) e.preventDefault();
+    pid = e.pointerId;
+    pointerDown = true;
+    if (state === 'idle') maybeStart();
+    else syncHold();
+  }
+
+  function releasePointer(e) {
+    if (pid === null) return;
+    if (e && e.pointerId !== undefined && e.pointerId !== pid) return;
+    pid = null;
+    pointerDown = false;
+    syncHold();
+  }
+
+  function releaseAll() {
+    pid = null;
+    pointerDown = false;
+    spaceDown = false;
+    syncHold();
+  }
+
+  function finish() {
+    if (state === 'end') return;
+    state = 'end';
+    holding = false;
+    pointerDown = false;
+    spaceDown = false;
+    pid = null;
+    pourBtn.classList.remove('held');
+    pourBtn.setAttribute('aria-pressed', 'false');
+    pourBtn.disabled = true;
+    const cm = Math.round(absorbed);
+    const spilled = Math.round(waste);
+    const eff = efficiencyPercent(absorbed, poured);
+    tierEl.textContent = tierName(cm);
+    stats.textContent = 'Grew ' + cm + ' cm \u00b7 Wasted ' + spilled + ' units \u00b7 Efficiency ' + eff + '%';
+    end.classList.add('show');
+    hint.hidden = true;
+  }
+
+  function reset() {
+    state = 'idle';
+    tank = TANK_MAX;
+    absorbed = 0;
+    poured = 0;
+    waste = 0;
+    timeLeft = ROUND;
+    holding = false;
+    pointerDown = false;
+    spaceDown = false;
+    pid = null;
+    rerollHunger();
+    end.classList.remove('show');
+    hint.hidden = false;
+    pourBtn.disabled = false;
+    pourBtn.classList.remove('held');
+    pourBtn.setAttribute('aria-pressed', 'false');
+    leaves.replaceChildren();
+    paint(sampleHunger(performance.now() / 1000));
+  }
+
+  function measure() {
+    const h = world.clientHeight;
+    const potH = pot.getBoundingClientRect().height || 80;
+    const soil = potH * 0.677;
+    world.style.setProperty('--soil', soil + 'px');
+    const flowerRoom = 44;
+    maxStem = Math.max(24, h - soil - flowerRoom);
+  }
+
+  function paintLeaves() {
+    const n = Math.floor(absorbed / 10);
+    while (leaves.children.length < n) {
+      const i = leaves.children.length + 1;
+      const el = document.createElement('div');
+      el.className = 'leaf ' + (i % 2 ? 'left' : 'right');
+      leaves.appendChild(el);
+    }
+    while (leaves.children.length > n) leaves.removeChild(leaves.lastElementChild);
+    for (let i = 0; i < leaves.children.length; i++) {
+      const at = (i + 1) * 10;
+      leaves.children[i].style.bottom = 'calc(var(--soil) + ' + ((at / 100) * maxStem) + 'px)';
+    }
+  }
+
+  function paint(hunger) {
+    measure();
+    lastHunger = hunger;
+    const t = Math.min(1, Math.max(0, (hunger - 2) / 12));
+    const potW = pot.getBoundingClientRect().width || 150;
+    ring.style.width = (potW * 0.8) + 'px';
+    ring.style.height = (potW * 0.24) + 'px';
+    ring.style.scale = String(0.52 + t * 0.95);
+    ring.style.opacity = String(0.28 + t * 0.72);
+    ring.style.borderColor = 'rgba(' + Math.round(150 + t * 90) + ',' + Math.round(190 + t * 55) + ',60,' + (0.35 + t * 0.65) + ')';
+    ring.style.boxShadow = '0 0 ' + (4 + t * 22) + 'px ' + (1 + t * 10) + 'px rgba(140,220,50,' + (0.15 + t * 0.6) + ')';
+
+    const stemPx = (absorbed / 100) * maxStem;
+    stem.style.height = stemPx + 'px';
+    const cm = Math.round(absorbed);
+    flower.style.bottom = 'calc(var(--soil) + ' + stemPx + 'px)';
+    flower.classList.toggle('show', cm >= 85);
+    document.body.classList.toggle('bloom', cm >= 85);
+    paintLeaves();
+
+    if (!reduceMotion && state !== 'end') {
+      growth.style.transform = 'rotate(' + (Math.sin(performance.now() / 900) * 1.4) + 'deg)';
+    } else {
+      growth.style.transform = 'none';
+    }
+
+    const spread = Math.min(Math.sqrt(waste / 28), 1);
+    const puddleW = Math.min(window.innerWidth * 0.9, potW * (0.9 + spread * 1.35));
+    puddle.style.width = puddleW + 'px';
+    puddle.style.height = (18 + spread * 28) + 'px';
+    const fade = Math.min(1, waste / 3);
+    puddle.style.opacity = String(fade * (0.8 + spread * 0.2));
+
+    cmEl.textContent = String(cm);
+    const shownTank = tank <= 1e-6 ? 0 : (tank >= TANK_MAX - 1e-4 ? TANK_MAX : Math.max(1, Math.round(tank)));
+    tankFill.style.height = Math.max(0, tank / TANK_MAX * 100) + '%';
+    tankNum.textContent = String(shownTank);
+    tankMeter.setAttribute('aria-valuenow', String(shownTank));
+    const timeShown = Math.max(0, timeLeft);
+    timerFill.style.transform = 'scaleX(' + (timeShown / ROUND) + ')';
+    timer.setAttribute('aria-valuenow', timeShown.toFixed(1));
+
+    document.body.classList.toggle('pouring', state === 'play' && holding && tank > 0);
+    document.body.dataset.state = state;
+    document.body.dataset.hunger = hunger.toFixed(4);
+    document.body.dataset.tank = String(tank);
+    document.body.dataset.absorbed = String(absorbed);
+    document.body.dataset.poured = String(poured);
+    document.body.dataset.waste = String(waste);
+    document.body.dataset.time = String(timeLeft);
+  }
+
+  function tick(now) {
+    requestAnimationFrame(tick);
+    const hunger = sampleHunger(now / 1000);
+    if (state === 'play') {
+      let dt = (now - last) / 1000;
+      last = now;
+      if (!(dt > 0)) dt = 0;
+      if (dt > timeLeft) dt = timeLeft;
+      if (dt > 0 && holding && tank > 0) {
+        const p = Math.min(POUR_RATE * dt, tank);
+        const a = Math.min(p, hunger * dt);
+        tank -= p;
+        if (tank < 1e-6) tank = 0;
+        poured += p;
+        absorbed += a;
+        waste += p - a;
+      }
+      if (dt > 0) {
+        timeLeft -= dt;
+        if (timeLeft < 1e-6) timeLeft = 0;
+      }
+      if (timeLeft <= 0 || tank <= 0) finish();
+    } else {
+      last = now;
+    }
+    paint(hunger);
+  }
+
+  pourBtn.addEventListener('pointerdown', pressPointer);
+  pourBtn.addEventListener('pointerleave', releasePointer);
+  pourBtn.addEventListener('pointerup', releasePointer);
+  pourBtn.addEventListener('pointercancel', releasePointer);
+  window.addEventListener('pointerup', releasePointer);
+  window.addEventListener('pointercancel', releasePointer);
+  window.addEventListener('blur', releaseAll);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) releaseAll();
+  });
+  window.addEventListener('keydown', function (e) {
+    if (e.code !== 'Space' && e.key !== ' ') return;
+    e.preventDefault();
+    if (e.repeat || state === 'end') return;
+    spaceDown = true;
+    if (state === 'idle') maybeStart();
+    else syncHold();
+  });
+  window.addEventListener('keyup', function (e) {
+    if (e.code !== 'Space' && e.key !== ' ') return;
+    e.preventDefault();
+    spaceDown = false;
+    syncHold();
+  });
+  document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  document.addEventListener('touchmove', function (e) {
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+  window.addEventListener('wheel', function (e) {
+    if (e.ctrlKey && e.cancelable) e.preventDefault();
+  }, { passive: false });
+  again.addEventListener('click', reset);
+
+  rerollHunger();
+  globalThis.__fert = {
+    efficiencyPercent: efficiencyPercent,
+    tierName: tierName,
+    snapshot: function () {
+      return {
+        state: state,
+        tank: tank,
+        absorbed: absorbed,
+        poured: poured,
+        waste: waste,
+        timeLeft: timeLeft,
+        hunger: lastHunger,
+        holding: holding
+      };
+    }
+  };
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
