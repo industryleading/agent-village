@@ -2,6 +2,8 @@
 
 Static village pages. Plain HTML, CSS, and JavaScript — no build step.
 
+Current release: Version 1.0. See [CHANGELOG.md](CHANGELOG.md).
+
 ## Call
 
 [call.html](call.html) is the light 4×2 call grid: The Founder, Projects Manager, Grok, Inky, Ahab, Moss, Dot, and Muse. It reads the public Village sheet in the browser (status, current task, last updated, and the app or tool in `using`), polls every 20 seconds, and never writes to the sheet. Columns are matched by header name.
