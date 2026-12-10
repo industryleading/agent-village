@@ -604,6 +604,8 @@
   // ?demo=handoff injects one new handed_off row a few seconds after the first events load.
   var SHEET_ID = "1ktJ2a4_Y-O-Fa6QMUvo7TZYQpgFpQkI3IZ4I6LtKx6Q";
   var POLL_MS = 20 * 1000;
+  var WORKING_STALE_MS = 5 * 60 * 1000;
+  var STALE_TICK_MS = 30 * 1000;
   var HANDOFF_MS = 4 * 1000;
   var DEMO_HANDOFF_MS = 3 * 1000;
   var DASH = "\u2014";
@@ -748,13 +750,22 @@
     return Math.floor(hr / 24) + " d ago";
   }
 
+  // Only working expires. A missing or unparseable last_updated counts as stale.
+  function shownState(row) {
+    var state = badgeState(row && row.status);
+    if (state !== "working") return state;
+    var t = parseTime(row && row.updated);
+    if (t == null || Date.now() - t > WORKING_STALE_MS) return "idle";
+    return "working";
+  }
+
   function speakerName(map) {
     var bestName = "";
     var bestTime = null;
     for (var i = 0; i < CAST.length; i++) {
       if (CAST[i].founder) continue;
       var row = map.get(CAST[i].name);
-      if (!row || String(row.status || "").trim().toLowerCase() !== "working") continue;
+      if (shownState(row) !== "working") continue;
       var t = parseTime(row.updated);
       if (t == null) continue;
       if (bestTime == null || t > bestTime) {
@@ -797,7 +808,7 @@
       scrim.className = "scrim";
       tile.append(photoEl, scrim, nameEl);
     } else {
-      var state = badgeState(row && row.status);
+      var state = shownState(row);
       tile.dataset.state = state;
       var face = document.createElement("div");
       face.className = "avatar";
@@ -826,7 +837,7 @@
       if (speaking && !wave) nameEl.insertBefore(svgEl(ICONS.wave), nameEl.firstChild);
       else if (!speaking && wave) wave.remove();
     }
-    var state = badgeState(row && row.status);
+    var state = shownState(row);
     if (tile.dataset.state !== state) {
       tile.dataset.state = state;
       var badge = tile.querySelector(".badge");
@@ -857,7 +868,7 @@
     }
     if (!agent || agent.founder) return;
     var row = lastMap.get(selected) || { status: "", task: "", updated: "", using: "" };
-    var state = badgeState(row.status);
+    var state = shownState(row);
     if (photo.dataset.src !== agent.src) {
       photo.src = agent.src;
       photo.dataset.src = agent.src;
@@ -1375,8 +1386,11 @@
   events.refresh();
   startDemoHandoff();
   setInterval(pollFeeds, POLL_MS);
+  setInterval(render, STALE_TICK_MS);
   document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "visible") pollFeeds();
+    if (document.visibilityState !== "visible") return;
+    render();
+    pollFeeds();
   });
 })();
 </script>
