@@ -113,10 +113,19 @@
     cursor: pointer;
   }
   div.tile { cursor: default; }
-  .tile.speaking {
+  .tile.speaking,
+  .tile.handoff {
     border: 3px solid rgba(197, 106, 42, .7);
     box-shadow: 0 0 14px 2px rgba(197, 106, 42, .28), 0 2px 6px rgba(13, 13, 13, .05);
     z-index: 1;
+  }
+  .tile.handoff { animation: handoff-pulse 1.2s ease-in-out infinite; }
+  @keyframes handoff-pulse {
+    0%, 100% { box-shadow: 0 0 14px 2px rgba(197, 106, 42, .28), 0 2px 6px rgba(13, 13, 13, .05); }
+    50% { box-shadow: 0 0 26px 8px rgba(197, 106, 42, .55), 0 2px 6px rgba(13, 13, 13, .05); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tile.handoff { animation: none; }
   }
   .tile:focus { outline: none; }
   .tile:focus-visible {
@@ -592,8 +601,11 @@
   // Village + Events tabs, read-only. CSV fetch first; JSONP if that is blocked (file://).
   // ?csv= is a plain fetch. ?events= is the same for the activity line.
   // When ?csv= is set and ?events= is not, the activity line uses test/events-sample.csv.
+  // ?demo=handoff injects one new handed_off row a few seconds after the first events load.
   var SHEET_ID = "1ktJ2a4_Y-O-Fa6QMUvo7TZYQpgFpQkI3IZ4I6LtKx6Q";
-  var POLL_MS = 3 * 60 * 1000;
+  var POLL_MS = 20 * 1000;
+  var HANDOFF_MS = 4 * 1000;
+  var DEMO_HANDOFF_MS = 3 * 1000;
   var DASH = "\u2014";
   var CAST = [
     { name: "The Founder", src: "avatars/founder.svg", founder: true },
@@ -651,6 +663,12 @@
   var lastMap = new Map();
   var currentSpeaker = "";
   var selected = "";
+  var seenEventKeys = null;
+  var lastEventRows = [];
+  var handoffOn = Object.create(null);
+  var handoffTimers = Object.create(null);
+  var demoDue = false;
+  var demoSent = false;
 
   if (csvParam) document.getElementById("sample").hidden = false;
 
@@ -761,6 +779,7 @@
     var row = agent.founder ? null : lastMap.get(agent.name);
     var speaking = !agent.founder && agent.name === currentSpeaker;
     if (speaking) tile.classList.add("speaking");
+    if (!agent.founder && handoffOn[agent.name]) tile.classList.add("handoff");
 
     var nameEl = document.createElement("div");
     nameEl.className = "name" + (agent.founder ? " white" : "");
@@ -794,6 +813,28 @@
     return slot;
   }
 
+  function updateTile(agent) {
+    if (agent.founder) return;
+    var tile = grid.querySelector('[data-agent="' + cssEscape(agent.name) + '"]');
+    if (!tile) return;
+    var row = lastMap.get(agent.name);
+    var speaking = agent.name === currentSpeaker;
+    var nameEl = tile.querySelector(".name");
+    var wave = nameEl.querySelector("svg");
+    if (speaking !== tile.classList.contains("speaking")) {
+      tile.classList.toggle("speaking", speaking);
+      if (speaking && !wave) nameEl.insertBefore(svgEl(ICONS.wave), nameEl.firstChild);
+      else if (!speaking && wave) wave.remove();
+    }
+    var state = badgeState(row && row.status);
+    if (tile.dataset.state !== state) {
+      tile.dataset.state = state;
+      var badge = tile.querySelector(".badge");
+      if (badge) fillBadge(badge, state, "badge");
+    }
+    tile.classList.toggle("handoff", !!handoffOn[agent.name]);
+  }
+
   function applySelection() {
     var buttons = grid.querySelectorAll("button.tile");
     for (var i = 0; i < buttons.length; i++) {
@@ -817,12 +858,18 @@
     if (!agent || agent.founder) return;
     var row = lastMap.get(selected) || { status: "", task: "", updated: "", using: "" };
     var state = badgeState(row.status);
-    photo.src = agent.src;
-    panelName.textContent = agent.name;
+    if (photo.dataset.src !== agent.src) {
+      photo.src = agent.src;
+      photo.dataset.src = agent.src;
+    }
+    if (panelName.textContent !== agent.name) panelName.textContent = agent.name;
     var role = ROLES[agent.name] || "";
     roleEl.hidden = !role;
-    roleEl.textContent = role;
-    fillBadge(panelBadge, state, "pbadge");
+    if (roleEl.textContent !== role) roleEl.textContent = role;
+    if (panelBadge.dataset.state !== state) {
+      fillBadge(panelBadge, state, "pbadge");
+      panelBadge.dataset.state = state;
+    }
     speakerMark.hidden = selected !== currentSpeaker;
     setPhrase(taskEl, row.task);
     setPhrase(usingEl, row.using);
@@ -848,18 +895,14 @@
 
   function render() {
     currentSpeaker = speakerName(lastMap);
-    var active = document.activeElement;
-    var focused = active && active.classList && active.classList.contains("tile") && active.dataset
-      ? active.dataset.agent || ""
-      : "";
-    var frag = document.createDocumentFragment();
-    for (var i = 0; i < CAST.length; i++) frag.appendChild(buildTile(CAST[i]));
-    grid.replaceChildren(frag);
-    applySelection();
-    if (focused) {
-      var again = grid.querySelector('[data-agent="' + cssEscape(focused) + '"]');
-      if (again) again.focus();
+    if (!grid.querySelector(".tile")) {
+      var frag = document.createDocumentFragment();
+      for (var i = 0; i < CAST.length; i++) frag.appendChild(buildTile(CAST[i]));
+      grid.replaceChildren(frag);
+    } else {
+      for (var i = 0; i < CAST.length; i++) updateTile(CAST[i]);
     }
+    applySelection();
     if (selected) fillPanel();
   }
 
@@ -991,13 +1034,14 @@
     return map;
   }
 
-  function tableToEvents(table) {
+  function tableToEventRows(table) {
     if (!table.length) throw new Error("empty csv");
     var header = table[0];
     var timeI = headerIndex(header, "time");
     var agentI = headerIndex(header, "agent");
     if (timeI < 0 || agentI < 0) throw new Error("missing columns");
     var eventI = headerIndex(header, "event");
+    var taskI = headerIndex(header, "task");
     var detailI = headerIndex(header, "detail");
     var list = [];
     for (var r = 1; r < table.length; r++) {
@@ -1010,9 +1054,16 @@
         time: parseTime(raw),
         raw: raw,
         agent: cell(cols, agentI),
+        event: event,
+        task: cell(cols, taskI),
+        detail: detail,
         text: detail || event
       });
     }
+    return list;
+  }
+
+  function latestEvents(list) {
     var last = list.slice(-4);
     last.sort(function (a, b) {
       if (a.time == null && b.time == null) return 0;
@@ -1021,6 +1072,82 @@
       return b.time - a.time;
     });
     return last;
+  }
+
+  function eventKey(row) {
+    return row.raw + "\u0001" + row.agent + "\u0001" + row.event + "\u0001" + row.task;
+  }
+
+  function castAgent(name) {
+    for (var i = 0; i < CAST.length; i++) {
+      if (!CAST[i].founder && CAST[i].name === name) return true;
+    }
+    return false;
+  }
+
+  function paintHandoff(name) {
+    var tile = grid.querySelector('[data-agent="' + cssEscape(name) + '"]');
+    if (!tile) return;
+    tile.classList.toggle("handoff", !!handoffOn[name]);
+  }
+
+  function armHandoff(name) {
+    if (!castAgent(name)) return;
+    if (handoffTimers[name]) clearTimeout(handoffTimers[name]);
+    handoffOn[name] = 1;
+    paintHandoff(name);
+    handoffTimers[name] = setTimeout(function () {
+      delete handoffTimers[name];
+      delete handoffOn[name];
+      paintHandoff(name);
+    }, HANDOFF_MS);
+  }
+
+  // Diff the full fetched Events sheet. The ticker only shows the latest four,
+  // and rows are append-only, so a burst cannot hide a handoff before it is seen.
+  function noteNewHandoffs(rows) {
+    if (!seenEventKeys) {
+      seenEventKeys = new Set();
+      for (var i = 0; i < rows.length; i++) seenEventKeys.add(eventKey(rows[i]));
+      return;
+    }
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var key = eventKey(row);
+      if (seenEventKeys.has(key)) continue;
+      seenEventKeys.add(key);
+      if (row.event === "handed_off") armHandoff(row.agent);
+    }
+  }
+
+  function maybeInjectDemo() {
+    if (!demoDue || demoSent || !seenEventKeys) return;
+    demoSent = true;
+    var raw = new Date().toISOString();
+    showEvents(lastEventRows.concat([{
+      time: parseTime(raw),
+      raw: raw,
+      agent: "Grok",
+      event: "handed_off",
+      task: "demo",
+      detail: "to Ahab",
+      text: "to Ahab"
+    }]));
+  }
+
+  function showEvents(rows) {
+    renderTicker(latestEvents(rows));
+    noteNewHandoffs(rows);
+    document.body.dataset.events = "ready";
+    maybeInjectDemo();
+  }
+
+  function startDemoHandoff() {
+    if (params.get("demo") !== "handoff") return;
+    setTimeout(function () {
+      demoDue = true;
+      maybeInjectDemo();
+    }, DEMO_HANDOFF_MS);
   }
 
   function gvizToTable(payload) {
@@ -1053,6 +1180,8 @@
     var ticket = 0;
     var script = null;
     var hasData = false;
+    var inflight = false;
+    var fetchTimer = 0;
 
     function dropJsonp() {
       if (!script) return;
@@ -1063,8 +1192,17 @@
       script = null;
     }
 
+    function clearFetchTimer() {
+      if (!fetchTimer) return;
+      clearTimeout(fetchTimer);
+      fetchTimer = 0;
+    }
+
     function fail(mine) {
       if (mine !== ticket) return;
+      clearFetchTimer();
+      inflight = false;
+      controller = null;
       options.onError(hasData);
     }
 
@@ -1077,9 +1215,13 @@
         return;
       }
       hasData = true;
+      clearFetchTimer();
+      inflight = false;
+      controller = null;
     }
 
     function loadJsonp(mine) {
+      clearFetchTimer();
       dropJsonp();
       var fn = options.callbackPrefix + mine;
       var el = document.createElement("script");
@@ -1109,13 +1251,25 @@
     }
 
     function refresh() {
-      if (controller) controller.abort();
-      dropJsonp();
+      if (inflight) return;
+      inflight = true;
       controller = typeof AbortController === "function" ? new AbortController() : null;
       var mine = ++ticket;
+      var mineController = controller;
       var init = { cache: "no-store", credentials: "omit" };
       if (controller) init.signal = controller.signal;
-      fetch(bust(options.source), init)
+      var url;
+      try {
+        url = bust(options.source);
+      } catch (e) {
+        fail(mine);
+        return;
+      }
+      fetchTimer = setTimeout(function () {
+        if (mine !== ticket) return;
+        if (mineController) mineController.abort();
+      }, 12000);
+      fetch(url, init)
         .then(function (res) {
           if (!res.ok) throw new Error("HTTP " + res.status);
           return res.text();
@@ -1125,7 +1279,10 @@
         })
         .catch(function (err) {
           if (mine !== ticket) return;
-          if (err && err.name === "AbortError") return;
+          if (err && err.name === "AbortError") {
+            fail(mine);
+            return;
+          }
           if (options.jsonp) {
             loadJsonp(mine);
             return;
@@ -1145,14 +1302,18 @@
   }
 
   function onVillageError(had) {
-    note.textContent = had ? "couldn't refresh" : "couldn't load the village sheet";
+    if (had) {
+      document.body.dataset.village = "stale";
+      return;
+    }
+    note.textContent = "couldn't load the village sheet";
     note.hidden = false;
-    document.body.dataset.village = had ? "stale" : "error";
+    document.body.dataset.village = "error";
   }
 
   function onEvents(table) {
-    renderTicker(tableToEvents(table));
-    document.body.dataset.events = "ready";
+    lastEventRows = tableToEventRows(table);
+    showEvents(lastEventRows);
   }
 
   function onEventsError(had) {
@@ -1203,13 +1364,20 @@
     onError: onEventsError
   });
 
+  function pollFeeds() {
+    if (document.visibilityState === "hidden") return;
+    village.refresh();
+    events.refresh();
+  }
+
   render();
   village.refresh();
   events.refresh();
-  setInterval(function () {
-    village.refresh();
-    events.refresh();
-  }, POLL_MS);
+  startDemoHandoff();
+  setInterval(pollFeeds, POLL_MS);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") pollFeeds();
+  });
 })();
 </script>
 </body>
