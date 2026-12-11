@@ -1,7 +1,7 @@
-# Office pass fixtures
+# Village status fixture
 
 Serve the repository root and open:
 
-`office.html?csv=test/office-states.csv&events=test/office-events.csv&fixture=1`
+`view.html?csv=test/office-states.csv&events=test/office-events.csv&fixture=1`
 
-The fixture covers working, idle, blocked, needs-human, heartbeat, blank status, and a missing agent row. Missing and blank status rows render as UNKNOWN and stay out of the live totals.
+In Office, Dot shows rising Zs, Grok and Pip are blocked, Mira is confused, and Inky and Muse need human input. Missing rows stay UNKNOWN. Turn on reduced motion to see static Zs. Switch to Call with the header to confirm the original eight tiles show the same status sprites, without adding any seats.
