@@ -8,6 +8,36 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:wght@400;500;600&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<style>
+  /* Shared decorative status sprites. The text badges still describe the state. */
+  .village-effect { position:absolute; top:10%; left:63%; width:30%; height:45%; z-index:4; pointer-events:none; display:none; }
+  .person > .village-effect { top:4px; left:56%; width:43%; height:calc(var(--avatar-size) * .55); }
+  .village-effect i { position:absolute; bottom:8%; left:0; width:clamp(10px, 45%, 21px); aspect-ratio:1; background: center / contain no-repeat; }
+  [data-state="blocked"] .village-effect,
+  [data-state="confused"] .village-effect,
+  [data-state="needs-human"] .village-effect,
+  [data-state="sleeping"] .village-effect { display:block; }
+  [data-state="blocked"] .village-effect i:first-child { background-image:url("assets/status/blocked.svg"); }
+  [data-state="confused"] .village-effect i:first-child,
+  [data-state="needs-human"] .village-effect i:first-child { background-image:url("assets/status/confused.svg"); }
+  [data-state="sleeping"] .village-effect i {
+    background-image:url("assets/status/sleeping.svg");
+    animation:village-snooze 2.7s linear infinite;
+  }
+  [data-state="sleeping"] .village-effect i:nth-child(2) { animation-delay:-1.8s; }
+  [data-state="sleeping"] .village-effect i:nth-child(3) { animation-delay:-.9s; }
+  @keyframes village-snooze {
+    0% { opacity:0; transform:translate(0, 0) scale(.45); }
+    15% { opacity:1; }
+    55% { opacity:1; }
+    100% { opacity:0; transform:translate(110%, -135%) scale(1.22); }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    [data-state="sleeping"] .village-effect i { animation:none; }
+    [data-state="sleeping"] .village-effect i:nth-child(2) { transform:translate(52%, -60%) scale(1.1); }
+    [data-state="sleeping"] .village-effect i:nth-child(3) { display:none; }
+  }
+</style>
 <style id="office-styles" media="not all">
   :root {
     --bg: #F7F7F5; --ink: #1C1A17; --copper: #C56A2A;
@@ -775,6 +805,14 @@
 </template>
 <script>
 (function () {
+  function statusEffect() {
+    var effect = document.createElement("span");
+    effect.className = "village-effect";
+    effect.setAttribute("aria-hidden", "true");
+    for (var i = 0; i < 3; i++) effect.appendChild(document.createElement("i"));
+    return effect;
+  }
+
   function startOffice() {
 (function () {
   var SHEET_ID = "1ktJ2a4_Y-O-Fa6QMUvo7TZYQpgFpQkI3IZ4I6LtKx6Q";
@@ -834,7 +872,9 @@
 
   var STATE_INFO = {
     working: { label: "WORKING", icon: "●", className: "working" },
-    idle: { label: "IDLE", icon: "Z", className: "idle" },
+    idle: { label: "IDLE", icon: "·", className: "idle" },
+    sleeping: { label: "SLEEPING", icon: "Z", className: "idle" },
+    confused: { label: "CONFUSED", icon: "?", className: "needs-human" },
     blocked: { label: "BLOCKED", icon: "!", className: "blocked" },
     "needs-human": { label: "NEEDS HUMAN", icon: "?", className: "needs-human" },
     unknown: { label: "UNKNOWN", icon: "?", className: "unknown" },
@@ -890,8 +930,7 @@
     var s = String(status || "").trim().toLowerCase().replace(/[ _]+/g, "-");
     if (s === "needs-human" || s === "needs-attention" || s === "human") return "needs-human";
     if (s === "heartbeat" || s === "alive" || s === "online") return "heartbeat";
-    if (s === "sleeping") return "idle";
-    return STATE_INFO[s] ? s : "unknown";
+    return Object.prototype.hasOwnProperty.call(STATE_INFO, s) ? s : "unknown";
   }
   function shownState(row) {
     if (!row || !String(row.status || "").trim()) return "unknown";
@@ -917,6 +956,7 @@
       var badge = document.createElement("span"); badge.className = "badge st-unknown"; badge.textContent = agent.founder ? "IDLE" : "? UNKNOWN";
       badge.setAttribute("aria-label", agent.founder ? "Idle" : "Unknown status");
       btn.append(img, name, badge);
+      if (!agent.founder) btn.appendChild(statusEffect());
       btn.addEventListener("click", function () { select(agent.name); });
       zone.appendChild(btn);
     });
@@ -930,8 +970,10 @@
       var state = shownState(row);
       if (state === "working") counts.working++;
       else if (state === "blocked") counts.blocked++;
-      else if (state === "idle") counts.idle++;
-      var btn = document.querySelector('[data-agent="' + agent.name + '"] .badge');
+      else if (state === "idle" || state === "sleeping") counts.idle++;
+      var tile = document.querySelector('[data-agent="' + agent.name + '"]');
+      if (tile) tile.dataset.state = state;
+      var btn = tile && tile.querySelector(".badge");
       if (btn) {
         var info = STATE_INFO[state] || STATE_INFO.unknown;
         btn.className = "badge st-" + info.className;
@@ -1061,6 +1103,8 @@
     blocked: { cls: "st-blocked", label: "BLOCKED", icon: "blocked" },
     idle: { cls: "st-idle", label: "IDLE", icon: "idle" },
     sleeping: { cls: "st-idle", label: "SLEEPING", icon: "sleeping" },
+    confused: { cls: "st-unknown", label: "CONFUSED", icon: "unknown" },
+    "needs-human": { cls: "st-unknown", label: "NEEDS HUMAN", icon: "unknown" },
     unknown: { cls: "st-unknown", label: "UNKNOWN", icon: "unknown" }
   };
   var ICONS = {
@@ -1144,9 +1188,9 @@
   }
 
   function badgeState(status) {
-    var s = String(status || "").trim().toLowerCase();
-    if (s === "working" || s === "blocked" || s === "idle" || s === "sleeping") return s;
-    return "unknown";
+    var s = String(status || "").trim().toLowerCase().replace(/[ _]+/g, "-");
+    if (s === "needs-attention" || s === "human") return "needs-human";
+    return Object.prototype.hasOwnProperty.call(BADGES, s) ? s : "unknown";
   }
 
   function fillBadge(el, state, kind) {
@@ -1268,7 +1312,7 @@
       var img = document.createElement("img");
       img.src = agent.src;
       img.alt = "";
-      face.appendChild(img);
+      face.append(img, statusEffect());
       var badge = document.createElement("div");
       fillBadge(badge, state, "badge");
       tile.append(face, nameEl, badge);
