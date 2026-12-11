@@ -31,10 +31,10 @@
   main { display: flex; gap: 16px; padding: 16px 20px; flex: 1; min-height: 0; overflow: hidden; align-items: stretch; }
   .office-wrap { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 16px; }
   /* 2D office room, after Inky's mockup: wall, floor, pods. Floor is a little coloured checkerboard. */
-  .office { flex: 1; min-height: 0; overflow: hidden; background: repeating-conic-gradient(var(--floor) 0% 25%, var(--floor2) 0% 50%) 0 0 / 48px 48px; border: 1px solid var(--border); border-radius: 20px; padding: 16px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr 1fr; gap: 12px; }
+  .office { flex: 1; min-height: 0; overflow: auto; background: repeating-conic-gradient(var(--floor) 0% 25%, var(--floor2) 0% 50%) 0 0 / 48px 48px; border: 1px solid var(--border); border-radius: 20px; padding: 16px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto minmax(min-content, 1fr) auto; gap: 12px; }
   .zone { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px; min-height: 0; overflow: hidden; }
   .zone h2 { margin: 0 0 10px; font-size: 12px; letter-spacing: .8px; text-transform: uppercase; color: var(--text-muted); font-family: "IBM Plex Mono", ui-monospace, monospace; }
-  .zone-founder { grid-column: 1 / -1; }
+  .zone-founder, .zone-corner { grid-column: 1 / -1; }
   .people { display: flex; gap: 12px; flex-wrap: wrap; }
   .person { border: 0; background: transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; border-radius: 12px; color: var(--ink); }
   .person:hover { background: var(--surface-muted); }
@@ -75,7 +75,7 @@
   @media (max-width: 900px) {
     main { flex-direction: column; }
     aside.side { width: auto; }
-    .office { grid-template-columns: 1fr; }
+    .office { grid-template-columns: 1fr; grid-template-rows: auto; }
   }
 </style>
 </head>
@@ -93,8 +93,7 @@
       <div class="zone zone-founder"><h2>The Founder&rsquo;s desk</h2><div class="people" id="zone-founder"></div></div>
       <div class="zone"><h2>Grok Bots pod</h2><div class="people" id="zone-grok"></div></div>
       <div class="zone"><h2>OpenBots pod</h2><div class="people" id="zone-openbots"></div></div>
-      <div class="zone"><h2>Dot &amp; Muse corner</h2><div class="people" id="zone-corner"></div></div>
-      <div class="zone"><h2>Projects</h2><div class="people" id="zone-projects"></div></div>
+      <div class="zone zone-corner"><h2>Dot &amp; Muse corner</h2><div class="people" id="zone-corner"></div></div>
     </section>
     <section class="panel" id="panel" hidden>
       <img id="panel-photo" alt="" width="72" height="72">
@@ -128,11 +127,16 @@
   var WORKING_STALE_MS = 5 * 60 * 1000;
   var CAST = [
     { name: "The Founder", src: "avatars/founder.svg", zone: "zone-founder", founder: true },
-    { name: "Projects Manager", src: "avatars/projects-manager.svg", zone: "zone-projects" },
+    { name: "Projects Manager", src: "avatars/projects-manager.svg", zone: "zone-grok" },
     { name: "Grok", src: "avatars/grok.svg", zone: "zone-grok" },
     { name: "Inky", src: "avatars/inky.svg", zone: "zone-grok" },
     { name: "Ahab", src: "avatars/ahab.svg", zone: "zone-grok" },
     { name: "Moss", src: "avatars/moss.svg", zone: "zone-openbots" },
+    { name: "Juniper", src: "avatars/juniper.svg", zone: "zone-openbots" },
+    { name: "Mira", src: "avatars/mira.svg", zone: "zone-openbots" },
+    { name: "Marta", src: "avatars/marta.svg", zone: "zone-openbots" },
+    { name: "Pip", src: "avatars/pip.svg", zone: "zone-openbots" },
+    { name: "Wade", src: "avatars/wade.svg", zone: "zone-openbots" },
     { name: "Dot", src: "avatars/dot.svg", zone: "zone-corner" },
     { name: "Muse", src: "avatars/muse.svg", zone: "zone-corner" }
   ];
@@ -146,7 +150,7 @@
     "Moss": "industryleadingdynamics@gmail.com",
     "Projects Manager": "vk2gdxrf+grok@mail.grokbot.com"
   };
-  var ROLES = { "Projects Manager": "Projects Manager", "Grok": "Coding Lead", "Inky": "Design Lead", "Ahab": "Testing Lead", "Moss": "OpenBots Coordinator" };
+  var ROLES = { "Projects Manager": "Projects Manager", "Grok": "Coding Lead", "Inky": "Design Lead", "Ahab": "Testing Lead", "Moss": "OpenBots Coordinator", "Juniper": "Researcher", "Mira": "Designer", "Marta": "Producer", "Pip": "Intern", "Wade": "Tester" };
 
   // Theme toggle, shared with call.html: stored choice wins, else system.
   var themeToggle = document.getElementById("theme-toggle");
@@ -214,7 +218,8 @@
     return (s === "working" || s === "blocked" || s === "idle" || s === "sleeping") ? s : "unknown";
   }
   function shownState(row) {
-    var state = badgeState(row && row.status);
+    if (!row) return "untracked";
+    var state = badgeState(row.status);
     if (state !== "working") return state;
     var t = parseTime(row && row.updated);
     if (t == null || Date.now() - t > WORKING_STALE_MS) return "idle";
@@ -232,7 +237,7 @@
       btn.type = "button"; btn.className = "person"; btn.dataset.agent = agent.name;
       var img = document.createElement("img"); img.src = agent.src; img.alt = "";
       var name = document.createElement("span"); name.className = "pname"; name.textContent = agent.name;
-      var badge = document.createElement("span"); badge.className = "badge st-idle"; badge.textContent = "IDLE";
+      var badge = document.createElement("span"); badge.className = "badge st-idle"; badge.textContent = agent.founder ? "IDLE" : "NO STATUS";
       btn.append(img, name, badge);
       btn.addEventListener("click", function () { select(agent.name); });
       zone.appendChild(btn);
@@ -243,13 +248,16 @@
     var counts = { working: 0, blocked: 0, idle: 0 };
     CAST.forEach(function (agent) {
       if (agent.founder) return;
-      var row = lastMap.get(agent.name) || {};
+      var row = lastMap.get(agent.name);
       var state = shownState(row);
       if (state === "working") counts.working++;
       else if (state === "blocked") counts.blocked++;
-      else counts.idle++;
+      else if (state === "idle" || state === "sleeping") counts.idle++;
       var btn = document.querySelector('[data-agent="' + agent.name + '"] .badge');
-      if (btn) { btn.className = "badge st-" + state; btn.textContent = state.toUpperCase(); }
+      if (btn) {
+        btn.className = "badge st-" + (state === "untracked" ? "idle" : state);
+        btn.textContent = state === "untracked" ? "NO STATUS" : state.toUpperCase();
+      }
     });
     var total = counts.working + counts.blocked + counts.idle || 1;
     document.getElementById("counts").innerHTML = "";
@@ -285,14 +293,15 @@
     document.querySelectorAll(".person").forEach(function (p) { p.classList.toggle("is-selected", p.dataset.agent === name); });
     var agent = null; CAST.forEach(function (a) { if (a.name === name) agent = a; });
     if (!agent || agent.founder) { document.getElementById("panel").hidden = true; return; }
-    var row = lastMap.get(name) || {};
-    var state = shownState(row);
+    var liveRow = lastMap.get(name);
+    var row = liveRow || {};
+    var state = shownState(liveRow);
     document.getElementById("panel").hidden = false;
     document.getElementById("panel-photo").src = agent.src;
     document.getElementById("panel-name").textContent = agent.name + (ROLES[name] ? " \u00b7 " + ROLES[name] : "");
     document.getElementById("panel-task").textContent = (state === "working" ? "CURRENT TASK: " : "LAST TASK: ") + (row.task || "\u2014");
     var when = parseTime(row.updated);
-    document.getElementById("panel-meta").textContent = state.toUpperCase() + (when ? " \u00b7 " + formatAgo(when) + " \u00b7 " + formatClock(when) + " ET" : "") + (row.using ? " \u00b7 using " + row.using : "");
+    document.getElementById("panel-meta").textContent = (liveRow ? state.toUpperCase() : "NO LIVE STATUS YET") + (when ? " \u00b7 " + formatAgo(when) + " \u00b7 " + formatClock(when) + " ET" : "") + (row.using ? " \u00b7 using " + row.using : "");
     document.getElementById("panel-task-link").href = row.task ? notionSearchUrl(row.task) : "https://www.notion.so";
     var email = EMAILS[name];
     var msg = document.getElementById("panel-message");
@@ -310,6 +319,8 @@
       var table = parseCsv(text); if (!table.length) return;
       var h = table[0];
       var ai = headerIndex(h, "agent"), si = headerIndex(h, "status"), ti = headerIndex(h, "current_task"), ui = headerIndex(h, "last_updated"), wi = headerIndex(h, "using");
+      if (ai < 0 || si < 0) return;
+      lastMap.clear();
       for (var i = 1; i < table.length; i++) {
         var cols = table[i] || []; var name = cell(cols, ai);
         if (!name || name === "The Founder") continue;
