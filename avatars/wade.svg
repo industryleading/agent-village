@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Wade avatar, blue rounded hexagon with two white pill eyes">
+  <path d="M180 81H332Q359 81 375 105L453 232Q468 256 453 280L375 407Q359 431 332 431H180Q153 431 137 407L59 280Q44 256 59 232L137 105Q153 81 180 81Z" fill="#197BB9"/>
+  <g id="eyes" fill="#ffffff"><rect x="184" y="199" width="44" height="114" rx="22"/><rect x="284" y="199" width="44" height="114" rx="22"/></g>
+</svg>
