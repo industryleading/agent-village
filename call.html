@@ -13,7 +13,42 @@
     --bg: #F7F7F5;
     --ink: #1C1A17;
     --copper: #C56A2A;
+    --surface: #fff;
+    --surface-muted: #F1F1EF;
+    --surface-soft: #FBFBF9;
+    --text-muted: #8A8F98;
+    --text-secondary: #6B6F76;
+    --text-strong: #2B2D31;
+    --border-soft: rgba(0, 0, 0, .05);
+    --border-faint: rgba(0, 0, 0, .08);
+    --shadow: rgba(13, 13, 13, .08);
+    --panel-border: rgba(0, 0, 0, .05);
   }
+  [data-theme="dark"] {
+    --bg: #082040;
+    --ink: #F8F4EA;
+    --copper: #E08A4A;
+    --surface: #0E2A4A;
+    --surface-muted: #16365E;
+    --surface-soft: #0B2240;
+    --text-muted: #9FB0C6;
+    --text-secondary: #C2CEDD;
+    --text-strong: #F8F4EA;
+    --border-soft: rgba(255, 255, 255, .10);
+    --border-faint: rgba(255, 255, 255, .14);
+    --shadow: rgba(0, 0, 0, .35);
+    --panel-border: rgba(255, 255, 255, .10);
+  }
+  [data-theme="dark"] .tint-pm { background: #3A2B3D; }
+  [data-theme="dark"] .tint-grok { background: #2A3340; }
+  [data-theme="dark"] .tint-inky { background: #1E3350; }
+  [data-theme="dark"] .tint-ahab { background: #1D3A30; }
+  [data-theme="dark"] .tint-moss { background: #223A2C; }
+  [data-theme="dark"] .tint-dot { background: #1E3348; }
+  [data-theme="dark"] .tint-muse { background: #3A3324; }
+  [data-theme="dark"] .tile { border-color: rgba(255, 255, 255, .12); }
+  [data-theme="dark"] .name { color: #C2CEDD; }
+  [data-theme="dark"] .name.white { color: #fff; }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html, body { margin: 0; }
@@ -54,7 +89,7 @@
     margin: 0;
     font-family: "IBM Plex Mono", ui-monospace, monospace;
     font-size: 12px;
-    color: #8A8F98;
+    color: var(--text-muted);
     letter-spacing: .5px;
     line-height: 1;
   }
@@ -73,6 +108,23 @@
     line-height: 1.3;
     flex: none;
   }
+  .theme-toggle {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    border: 1px solid var(--border-faint);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 17px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex: none;
+    padding: 0;
+  }
+  .theme-toggle:focus-visible { outline: 2px solid rgba(8, 32, 64, .55); outline-offset: 2px; }
   .note {
     margin: 0;
     font-family: "IBM Plex Mono", ui-monospace, monospace;
@@ -90,9 +142,10 @@
   .slot {
     position: relative;
     min-width: 0;
-    aspect-ratio: 375 / 248;
+    aspect-ratio: 375 / 357;
     container-type: inline-size;
   }
+  body.has-panel .slot { aspect-ratio: 375 / 248; }
   .tile {
     display: block;
     width: 100%;
@@ -152,11 +205,12 @@
     position: absolute;
     left: 50%;
     top: calc(50% - 6px);
-    width: calc(100cqi * 190 / 375);
+    width: calc(100cqi * 280 / 375);
     aspect-ratio: 1;
     transform: translate(-50%, -50%);
     z-index: 1;
   }
+  body.has-panel .avatar { width: calc(100cqi * 190 / 375); }
   .avatar img {
     display: block;
     width: 100%;
@@ -211,7 +265,7 @@
   .badge svg, .pbadge svg { display: block; flex: none; }
   .st-working { color: #2E7D45; }
   .st-blocked { color: #C2363B; }
-  .st-idle { color: #6B6F76; }
+  .st-idle { color: var(--text-secondary); }
   .st-unknown { color: #A26F08; }
   .name {
     position: absolute;
@@ -226,7 +280,7 @@
     font-weight: 500;
     font-size: 16px;
     line-height: 1.2;
-    color: #6B6F76;
+    color: var(--text-secondary);
   }
   .name svg { display: block; flex: none; }
   .name.white {
@@ -236,7 +290,7 @@
   .panel {
     margin: 18px 20px 0;
     height: 212px;
-    background: #fff;
+    background: var(--surface);
     border-radius: 20px;
     border: 1px solid rgba(0, 0, 0, .05);
     box-shadow: 0 8px 28px rgba(13, 13, 13, .08);
@@ -285,13 +339,13 @@
     line-height: 1.1;
   }
   .role {
-    background: #F1F1EF;
+    background: var(--surface-muted);
     border-radius: 999px;
     padding: 3px 10px;
     font-weight: 600;
     font-size: 13px;
     line-height: 1.3;
-    color: #4A4F57;
+    color: var(--text-secondary);
     flex: none;
   }
   .speaker-mark {
@@ -310,7 +364,7 @@
     width: 30px;
     height: 30px;
     border-radius: 999px;
-    background: #F1F1EF;
+    background: var(--surface-muted);
     border: 0;
     padding: 0;
     display: flex;
@@ -338,7 +392,7 @@
     font-family: "IBM Plex Mono", ui-monospace, monospace;
     font-weight: 500;
     font-size: 11px;
-    color: #8A8F98;
+    color: var(--text-muted);
     letter-spacing: .5px;
     line-height: 1.2;
   }
@@ -346,14 +400,14 @@
     font-weight: 600;
     font-size: 19px;
     line-height: 1.25;
-    color: #1C1A17;
+    color: var(--ink);
     overflow-wrap: anywhere;
   }
   .field-time .field-value {
     font-family: "IBM Plex Mono", ui-monospace, monospace;
     font-weight: 400;
     font-size: 14px;
-    color: #3A3D42;
+    color: var(--text-strong);
     white-space: nowrap;
     overflow-wrap: normal;
   }
@@ -364,7 +418,7 @@
     color: #1C1A17;
   }
   .blocked-on.is-clear { color: #2E7D45; }
-  .field-value.is-empty { color: #8A8F98; font-weight: 500; }
+  .field-value.is-empty { color: var(--text-muted); font-weight: 500; }
   .actions { display: flex; gap: 10px; flex-wrap: wrap; }
   .btn {
     display: inline-flex;
@@ -373,8 +427,8 @@
     padding: 10px 16px;
     border-radius: 999px;
     border: 0;
-    background: #F1F1EF;
-    color: #2B2D31;
+    background: var(--surface-muted);
+    color: var(--text-strong);
     font-family: "Source Sans 3", Inter, system-ui, sans-serif;
     font-weight: 600;
     font-size: 15px;
@@ -405,12 +459,12 @@
     align-items: center;
     gap: 14px;
     padding: 8px 20px;
-    background: #FBFBF9;
+    background: var(--surface-soft);
     border-top: 1px solid #ECECE8;
     font-family: "IBM Plex Mono", ui-monospace, monospace;
     font-size: 12px;
     line-height: 1.35;
-    color: #6B6F76;
+    color: var(--text-secondary);
     flex: none;
     min-width: 0;
   }
@@ -432,7 +486,7 @@
     align-items: center;
     gap: 8px;
     padding: 8px;
-    background: #fff;
+    background: var(--surface);
     border-radius: 999px;
     box-shadow: 0 6px 24px rgba(13, 13, 13, .10), 0 1px 3px rgba(13, 13, 13, .04);
   }
@@ -448,7 +502,7 @@
     width: 48px;
     height: 48px;
     border-radius: 999px;
-    background: #F1F1EF;
+    background: var(--surface-muted);
   }
   .divider {
     width: 1px;
@@ -536,6 +590,7 @@
   <h1 class="title">Agent Village</h1>
   <p class="sub">CALL VIEW · 8 IN CALL</p>
   <div class="spacer"></div>
+  <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" title="Light / dark mode"><span id="theme-icon" aria-hidden="true">☾</span></button>
   <p id="note" class="note" role="status" hidden>couldn't load the village sheet</p>
   <p id="sample" class="sample" hidden>SAMPLE DATA</p>
 </header>
@@ -638,6 +693,27 @@
     unknown: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 .8l7.6 13.4H.4z" fill="#F0A81C" stroke="#F0A81C" stroke-width="1.2" stroke-linejoin="round"/><path d="M6.4 6.6a1.7 1.7 0 1 1 2.5 1.5c-.6.3-.9.7-.9 1.3" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="8" cy="11.8" r=".9" fill="#fff"/></svg>',
     wave: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5v4M5 2v10M8 4v6M11 6v2" stroke="#C56A2A" stroke-width="2" stroke-linecap="round"/></svg>'
   };
+
+  // Light / dark mode: round sun/moon toggle in the header.
+  // Stored choice wins; otherwise follow the system preference.
+  var themeToggle = document.getElementById("theme-toggle");
+  var themeIcon = document.getElementById("theme-icon");
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    if (themeIcon) themeIcon.textContent = theme === "dark" ? "\u2600" : "\u263e";
+    if (themeToggle) themeToggle.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+  }
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem("village-theme"); } catch (e) {}
+  var initialTheme = savedTheme === "dark" || savedTheme === "light"
+    ? savedTheme
+    : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  applyTheme(initialTheme);
+  if (themeToggle) themeToggle.addEventListener("click", function () {
+    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try { localStorage.setItem("village-theme", next); } catch (e) {}
+  });
 
   var params = new URLSearchParams(location.search);
   var csvParam = params.get("csv");
