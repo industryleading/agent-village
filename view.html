@@ -3,12 +3,144 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agent Village · Call</title>
+<title>Agent Village</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='5' fill='%23C56A2A'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:wght@400;500;600&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
-<style>
+<style id="office-styles" media="not all">
+  :root {
+    --bg: #F7F7F5; --ink: #1C1A17; --copper: #C56A2A;
+    --surface: #fff; --surface-muted: #F1F1EF; --surface-soft: #FBFBF9;
+    --text-muted: #8A8F98; --text-secondary: #6B6F76; --text-strong: #2B2D31;
+    --border: rgba(0,0,0,.08); --shadow: rgba(13,13,13,.08);
+    --floor: #E9D9B8; --floor2: #F6F0E4; --wall: #F6F0E4; --desk: #D9B98A;
+  }
+  [data-theme="dark"] {
+    --bg: #082040; --ink: #F8F4EA; --copper: #E08A4A;
+    --surface: #0E2A4A; --surface-muted: #16365E; --surface-soft: #0B2240;
+    --text-muted: #9FB0C6; --text-secondary: #C2CEDD; --text-strong: #F8F4EA;
+    --border: rgba(255,255,255,.12); --shadow: rgba(0,0,0,.35);
+    --floor: #0B2240; --floor2: #122E4D; --wall: #0E2A4A; --desk: #16365E;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--ink); font-family: "Source Sans 3", Inter, system-ui, sans-serif; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+  header.top { display: flex; align-items: center; gap: 12px; padding: 12px 20px; background: var(--surface); border-bottom: 1px solid var(--border); flex: none; }
+  header.top h1 { margin: 0; font-size: 20px; }
+  .sub { margin: 0; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; color: var(--text-muted); letter-spacing: .5px; }
+  .spacer { flex: 1; }
+  .view-link, .theme-toggle { border: 1px solid var(--border); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 8px 14px; font-size: 14px; text-decoration: none; cursor: pointer; }
+  .theme-toggle { width: 36px; height: 36px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 17px; }
+  main { display: flex; gap: 16px; padding: 16px 20px; flex: 1; min-height: 0; overflow: hidden; align-items: stretch; }
+  .office-wrap { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 16px; }
+  /* 2D office room, after Inky's mockup: wall, floor, pods. Floor is a little coloured checkerboard. */
+  .office { flex: 1; min-height: 0; overflow: auto; background: repeating-conic-gradient(var(--floor) 0% 25%, var(--floor2) 0% 50%) 0 0 / 48px 48px; border: 1px solid var(--border); border-radius: 20px; padding: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto minmax(min-content, 1fr); gap: 12px; }
+  .zone { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px; min-height: 0; overflow: hidden; }
+  .zone h2 { margin: 0 0 10px; font-size: 12px; letter-spacing: .8px; text-transform: uppercase; color: var(--text-muted); font-family: "IBM Plex Mono", ui-monospace, monospace; }
+  .zone-founder { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; }
+  .zone-founder .people { width: 100%; justify-content: center; }
+  .people { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; }
+  .zone:not(.zone-founder) .people { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+  .person { --avatar-size: 96px; --seat-overlap: 20px; --desk-height: 20px; position: relative; border: 0; background: transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; min-height: 156px; padding: 8px 8px 10px; border-radius: 12px; color: var(--ink); overflow: hidden; }
+  .person:hover { background: var(--surface-muted); }
+  .person.is-selected { outline: 2px solid var(--copper); background: var(--surface-muted); }
+  .person::after { content: ""; position: absolute; z-index: 2; left: 50%; transform: translateX(-50%); width: min(calc(100% - 8px), 112px); top: calc(8px + var(--avatar-size) - var(--seat-overlap)); height: var(--desk-height); border: 2px solid var(--ink); border-radius: 5px 5px 3px 3px; background: var(--desk); box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--desk) 72%, var(--ink)); pointer-events: none; }
+  .person img { position: relative; z-index: 1; width: min(100%, var(--avatar-size)); height: var(--avatar-size); object-fit: contain; display: block; }
+  .person .pname { min-height: 16px; font-weight: 600; font-size: 14px; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+  .person .pname, .person .badge { position: relative; z-index: 3; }
+  .badge { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; font-weight: 600; line-height: 1.2; white-space: nowrap; padding: 2px 8px; border-radius: 999px; }
+  .st-working { color: #2E7D45; background: #E3EFE6; }
+  .st-blocked { color: #C2363B; background: #FBE8F4; }
+  .st-idle { color: #6B6F76; background: #F1F1EF; }
+  .st-needs-human { color: #8A4B08; background: #FFF0D5; }
+  .st-unknown { color: #5F6470; background: #E9EBEF; }
+  .st-heartbeat { color: #7B3D8F; background: #F1E4F7; }
+  [data-theme="dark"] .st-working { color: #7BD88F; background: #1D3A30; }
+  [data-theme="dark"] .st-blocked { color: #FF8A8A; background: #3A2B3D; }
+  [data-theme="dark"] .st-idle { color: #C2CEDD; background: #16365E; }
+  [data-theme="dark"] .st-needs-human { color: #FFD38A; background: #3A321F; }
+  [data-theme="dark"] .st-unknown { color: #D3DAE6; background: #24334A; }
+  [data-theme="dark"] .st-heartbeat { color: #E1B8EF; background: #382844; }
+  /* Selected agent panel */
+  .panel { flex: none; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 16px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; box-shadow: 0 8px 28px var(--shadow); }
+  .panel img { width: 72px; height: 72px; }
+  .panel .pinfo { flex: 1; min-width: 200px; }
+  .panel .pinfo h2 { margin: 0; font-size: 22px; }
+  .panel .pinfo p { margin: 4px 0 0; color: var(--text-secondary); font-size: 14px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; border: 0; background: var(--surface-muted); color: var(--text-strong); font-weight: 600; font-size: 15px; text-decoration: none; cursor: pointer; }
+  .pixel-icon { width: 18px; height: 14px; image-rendering: pixelated; }
+  .btn.primary { background: var(--copper); color: #fff; }
+  /* Right sidebar: status, tasks, chat-style activity feed */
+  aside.side { width: 360px; flex: none; display: flex; flex-direction: column; gap: 16px; min-width: 0; min-height: 0; overflow: hidden; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 16px; flex: none; }
+  .card.feed { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  #feed { flex: 1; min-height: 0; overflow: auto; }
+  .card h2 { margin: 0 0 10px; font-size: 12px; letter-spacing: .8px; text-transform: uppercase; color: var(--text-muted); font-family: "IBM Plex Mono", ui-monospace, monospace; }
+  .counts { display: flex; gap: 16px; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 13px; }
+  .bar { height: 8px; border-radius: 999px; background: var(--surface-muted); overflow: hidden; margin: 10px 0; display: flex; }
+  .bar span { display: block; height: 100%; }
+  .feed { flex: 1; min-height: 0; overflow: auto; }
+  .feed-item { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); }
+  .feed-item img { width: 32px; height: 32px; flex: none; }
+  .feed-item .ftime { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; color: var(--text-muted); }
+  .feed-item .ftext { font-size: 14px; line-height: 1.4; }
+  .feed-item .ftext b { font-weight: 600; }
+  .note { font-size: 12px; color: var(--text-muted); }
+  @media (max-width: 1100px) {
+    .office { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+  }
+  @media (max-width: 900px) {
+    main { flex-direction: column; }
+    aside.side { width: auto; }
+  }
+  @media (max-width: 600px) {
+    body { overflow: auto; height: auto; min-height: 100vh; }
+    header.top { padding: 10px 12px; flex-wrap: wrap; }
+    header.top .spacer { display: none; }
+    header.top .view-link { margin-left: auto; }
+    main { padding: 10px 12px 16px; gap: 10px; overflow: visible; }
+    .office-wrap { flex: none; }
+    .office { padding: 10px; border-radius: 14px; }
+    .office { min-height: 500px; overflow: visible; }
+    .people { justify-content: center; gap: 8px; }
+    .person { --avatar-size: 76px; --seat-overlap: 16px; --desk-height: 16px; min-height: 128px; padding-inline: 2px; }
+    .person .badge { max-width: 100%; padding-inline: 4px; text-align: center; }
+    .panel { border-radius: 14px; padding: 12px; }
+    .panel .pinfo { min-width: 0; }
+    aside.side { overflow: visible; }
+    .card.feed { max-height: 320px; }
+  }
+
+  /* Warm rooms and a diagonal tiled corridor in daytime only. */
+  [data-theme="light"] {
+    --bg: #efe3cf;
+    --surface: #fff5e2;
+    --surface-muted: #eed7af;
+    --surface-soft: #f8ebd3;
+    --text-muted: #65533d;
+    --border: #b59772;
+  }
+  [data-theme="light"] .office {
+    border-color: #977044;
+    background: repeating-conic-gradient(from 45deg, #d8bc92 0 25%, #ecdbbc 0 50%) 0 0 / 36px 36px;
+  }
+  [data-theme="light"] .office .zone {
+    border-color: #aa8051;
+    background:
+      linear-gradient(#fff5e2 0 0) top / 100% 40px no-repeat,
+      repeating-linear-gradient(0deg, #9e713d33 0 1px, transparent 1px 24px),
+      linear-gradient(110deg, #f3dfba, #e8c89a);
+    box-shadow: inset 0 0 0 2px #fff5df80;
+  }
+  [data-theme="light"] .office .zone-founder {
+    background:
+      linear-gradient(#fff0d5 0 0) top / 100% 40px no-repeat,
+      repeating-linear-gradient(0deg, #8a5b2e44 0 2px, transparent 2px 22px),
+      linear-gradient(95deg, #dbb37e, #ecc99a 60%, #d9b37f);
+  }
+</style>
+<style id="call-styles" media="not all">
   :root {
     --bg: #F7F7F5;
     --ink: #1C1A17;
@@ -522,13 +654,75 @@
   }
   @media (max-width: 520px) {
   </style>
+<style>
+  .village-views { display: inline-flex; flex: none; gap: 3px; padding: 3px; border: 1px solid var(--border, var(--border-faint)); border-radius: 999px; }
+  .village-views a { padding: 5px 11px; color: var(--ink); text-decoration: none; border-radius: 999px; font-size: 14px; font-weight: 600; }
+  .village-views a[aria-current] { background: var(--copper); color: var(--surface); }
+  [data-theme="light"] .village-views a[aria-current] { background: #8b451f; color: #fff9ef; }
+  .village-views a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  @media (max-width: 480px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .spacer { display: none; }
+    .village-views a { padding-inline: 8px; }
+  }
+</style>
 </head>
 <body>
+<noscript>Enable JavaScript to view Agent Village.</noscript>
+<template id="office-template">
+<header class="top">
+  <h1>Agent Village</h1>
+  <p class="sub">OFFICE VIEW</p>
+  <div class="spacer"></div>
+  <nav class="village-views" aria-label="Village view">
+    <a href="view.html?view=office" data-view-link="office" aria-current="page">Office</a>
+    <a href="view.html?view=call" data-view-link="call">Call</a>
+  </nav>
+  <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" title="Light / dark mode"><span id="theme-icon" aria-hidden="true">&#9788;</span></button>
+</header>
+<main>
+  <div class="office-wrap">
+    <section class="office" id="office" aria-label="2D office">
+      <div class="zone zone-founder"><h2>The Founder&rsquo;s desk</h2><div class="people" id="zone-founder"></div></div>
+      <div class="zone"><h2>The Cloud</h2><div class="people" id="zone-cloud"></div></div>
+      <div class="zone"><h2>Bot-Lab-Desktop</h2><div class="people" id="zone-openbots"></div></div>
+    </section>
+    <section class="panel" id="panel" hidden>
+      <img id="panel-photo" alt="" width="72" height="72">
+      <div class="pinfo">
+        <h2 id="panel-name"></h2>
+        <p id="panel-task"></p>
+        <p id="panel-meta"></p>
+      </div>
+      <a class="btn primary" id="panel-task-link" href="https://www.notion.so" target="_blank" rel="noopener noreferrer">View task <span class="note">opens Notion</span></a>
+      <a class="btn" id="panel-message" href="#"><img class="pixel-icon" src="assets/envelope.svg" alt="">Message</a>
+      <a class="btn" id="panel-ping" href="#">Ping</a>
+    </section>
+  </div>
+  <aside class="side">
+    <section class="card">
+      <h2>Village status</h2>
+      <div class="counts" id="counts"></div>
+      <div class="bar" id="bar"></div>
+      <p class="note" id="status-note">Live from the Village sheet. Working expires after 5 minutes without an update.</p>
+    </section>
+    <section class="card feed">
+      <h2>Activity feed</h2>
+      <div id="feed"></div>
+    </section>
+  </aside>
+</main>
+</template>
+<template id="call-template">
 <header class="top">
   <div class="logo" aria-hidden="true"></div>
   <h1 class="title">Agent Village</h1>
   <p class="sub">CALL VIEW · 8 IN CALL</p>
   <div class="spacer"></div>
+  <nav class="village-views" aria-label="Village view">
+    <a href="view.html?view=office" data-view-link="office">Office</a>
+    <a href="view.html?view=call" data-view-link="call" aria-current="page">Call</a>
+  </nav>
   <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" title="Light / dark mode"><span id="theme-icon" aria-hidden="true">☾</span></button>
   <p id="note" class="note" role="status" hidden>couldn't load the village sheet</p>
   <p id="sample" class="sample" hidden>SAMPLE DATA</p>
@@ -578,7 +772,262 @@
   </section>
 </div>
 <noscript><p class="note">JavaScript is required to load the call.</p></noscript>
+</template>
 <script>
+(function () {
+  function startOffice() {
+(function () {
+  var SHEET_ID = "1ktJ2a4_Y-O-Fa6QMUvo7TZYQpgFpQkI3IZ4I6LtKx6Q";
+  var POLL_MS = 20 * 1000;
+  var WORKING_STALE_MS = 5 * 60 * 1000;
+  var query = new URLSearchParams(window.location.search);
+  var villageSource = query.get("csv");
+  var eventsSource = query.get("events");
+  var fixtureMode = query.get("fixture") === "1";
+  var CAST = [
+    { name: "The Founder", src: "avatars/founder.svg", zone: "zone-founder", founder: true },
+    { name: "Projects Manager", src: "avatars/projects-manager.svg", zone: "zone-cloud" },
+    { name: "Grok", src: "avatars/grok.svg", zone: "zone-cloud" },
+    { name: "Inky", src: "avatars/inky.svg", zone: "zone-cloud" },
+    { name: "Ahab", src: "avatars/ahab.svg", zone: "zone-cloud" },
+    { name: "Moss", src: "avatars/moss.svg", zone: "zone-openbots" },
+    { name: "Juniper", src: "avatars/juniper.svg", zone: "zone-openbots" },
+    { name: "Mira", src: "avatars/mira.svg", zone: "zone-openbots" },
+    { name: "Marta", src: "avatars/marta.svg", zone: "zone-openbots" },
+    { name: "Pip", src: "avatars/pip.svg", zone: "zone-openbots" },
+    { name: "Wade", src: "avatars/wade.svg", zone: "zone-openbots" },
+    { name: "Dot", src: "avatars/dot.svg", zone: "zone-cloud" },
+    { name: "Muse", src: "avatars/muse.svg", zone: "zone-cloud" }
+  ];
+  // Email addresses from the CR Industries email chain, for Message / Ping.
+  var EMAILS = {
+    "Grok": "vk2gdxrf+grok@mail.grokbot.com",
+    "Inky": "vk2gdxrf+inky@mail.grokbot.com",
+    "Ahab": "vk2gdxrf+ahab@mail.grokbot.com",
+    "Dot": "truckdemonlord@gmail.com",
+    "Muse": "industry@muse.ai",
+    "Moss": "industryleadingdynamics@gmail.com",
+    "Projects Manager": "vk2gdxrf+grok@mail.grokbot.com"
+  };
+  var ROLES = { "Projects Manager": "Projects Manager", "Grok": "Coding Lead", "Inky": "Design Lead", "Ahab": "Testing Lead", "Moss": "OpenBots Coordinator", "Juniper": "Researcher", "Mira": "Designer", "Marta": "Producer", "Pip": "Intern", "Wade": "Tester" };
+
+  // Theme toggle, shared with the Call view: stored choice wins, else system.
+  var themeToggle = document.getElementById("theme-toggle");
+  var themeIcon = document.getElementById("theme-icon");
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    if (themeIcon) themeIcon.textContent = theme === "dark" ? "\u2600" : "\u263e";
+    if (themeToggle) themeToggle.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+  }
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem("village-theme"); } catch (e) {}
+  applyTheme(savedTheme === "dark" || savedTheme === "light" ? savedTheme
+    : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  if (themeToggle) themeToggle.addEventListener("click", function () {
+    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try { localStorage.setItem("village-theme", next); } catch (e) {}
+  });
+
+  var lastMap = new Map();
+  var selected = "";
+
+  var STATE_INFO = {
+    working: { label: "WORKING", icon: "●", className: "working" },
+    idle: { label: "IDLE", icon: "Z", className: "idle" },
+    blocked: { label: "BLOCKED", icon: "!", className: "blocked" },
+    "needs-human": { label: "NEEDS HUMAN", icon: "?", className: "needs-human" },
+    unknown: { label: "UNKNOWN", icon: "?", className: "unknown" },
+    heartbeat: { label: "HEARTBEAT", icon: "♥", className: "heartbeat" }
+  };
+
+  function sheetCsv(sheet) {
+    return "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent(sheet);
+  }
+  function dataSource(sheet) {
+    if (sheet === "Village" && villageSource) return villageSource;
+    if (sheet === "Events" && eventsSource) return eventsSource;
+    return sheetCsv(sheet);
+  }
+  function parseCsv(text) {
+    var rows = [], row = [], field = "", quoted = false, i = 0;
+    text = String(text).replace(/^\uFEFF/, "");
+    while (i < text.length) {
+      var c = text.charAt(i);
+      if (quoted) {
+        if (c === '"') { if (text.charAt(i + 1) === '"') { field += '"'; i += 2; continue; } quoted = false; i += 1; continue; }
+        field += c; i += 1; continue;
+      }
+      if (c === '"') { quoted = true; i += 1; continue; }
+      if (c === ",") { row.push(field); field = ""; i += 1; continue; }
+      if (c === "\n") { row.push(field); rows.push(row); row = []; field = ""; i += 1; continue; }
+      if (c === "\r") { i += 1; continue; }
+      field += c; i += 1;
+    }
+    if (field.length || row.length) { row.push(field); rows.push(row); }
+    return rows;
+  }
+  function headerIndex(header, name) {
+    for (var i = 0; i < header.length; i++) if (String(header[i] || "").trim().toLowerCase() === name.toLowerCase()) return i;
+    return -1;
+  }
+  function cell(cols, index) { return index < 0 ? "" : String(cols[index] || "").trim(); }
+  function parseTime(value) {
+    var s = String(value || "").trim(); if (!s) return null;
+    var t = Date.parse(s); return isNaN(t) ? null : t;
+  }
+  function formatClock(ms) {
+    try { return new Intl.DateTimeFormat("en-US", { timeZone: "America/Toronto", hour: "numeric", minute: "2-digit", hour12: true }).format(new Date(ms)); } catch (e) { return ""; }
+  }
+  function formatAgo(ms) {
+    var sec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+    if (sec < 60) return sec + " s ago";
+    var min = Math.floor(sec / 60); if (min < 60) return min + " min ago";
+    var hr = Math.floor(min / 60); if (hr < 24) return hr + " h ago";
+    return Math.floor(hr / 24) + " d ago";
+  }
+  function badgeState(status) {
+    var s = String(status || "").trim().toLowerCase().replace(/[ _]+/g, "-");
+    if (s === "needs-human" || s === "needs-attention" || s === "human") return "needs-human";
+    if (s === "heartbeat" || s === "alive" || s === "online") return "heartbeat";
+    if (s === "sleeping") return "idle";
+    return STATE_INFO[s] ? s : "unknown";
+  }
+  function shownState(row) {
+    if (!row || !String(row.status || "").trim()) return "unknown";
+    var state = badgeState(row.status);
+    if (state !== "working") return state;
+    if (fixtureMode) return "working";
+    var t = parseTime(row && row.updated);
+    if (t == null || Date.now() - t > WORKING_STALE_MS) return "idle";
+    return "working";
+  }
+  function notionSearchUrl(task) {
+    return "https://www.notion.so/search?query=" + encodeURIComponent(task);
+  }
+
+  function buildOffice() {
+    CAST.forEach(function (agent) {
+      var zone = document.getElementById(agent.zone);
+      if (!zone) return;
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "person"; btn.dataset.agent = agent.name;
+      var img = document.createElement("img"); img.src = agent.src; img.alt = "";
+      var name = document.createElement("span"); name.className = "pname"; name.textContent = agent.name;
+      var badge = document.createElement("span"); badge.className = "badge st-unknown"; badge.textContent = agent.founder ? "IDLE" : "? UNKNOWN";
+      badge.setAttribute("aria-label", agent.founder ? "Idle" : "Unknown status");
+      btn.append(img, name, badge);
+      btn.addEventListener("click", function () { select(agent.name); });
+      zone.appendChild(btn);
+    });
+  }
+
+  function renderStatus() {
+    var counts = { working: 0, blocked: 0, idle: 0 };
+    CAST.forEach(function (agent) {
+      if (agent.founder) return;
+      var row = lastMap.get(agent.name);
+      var state = shownState(row);
+      if (state === "working") counts.working++;
+      else if (state === "blocked") counts.blocked++;
+      else if (state === "idle") counts.idle++;
+      var btn = document.querySelector('[data-agent="' + agent.name + '"] .badge');
+      if (btn) {
+        var info = STATE_INFO[state] || STATE_INFO.unknown;
+        btn.className = "badge st-" + info.className;
+        btn.textContent = info.icon + " " + info.label;
+        btn.setAttribute("aria-label", info.label);
+      }
+    });
+    var total = counts.working + counts.blocked + counts.idle || 1;
+    document.getElementById("counts").innerHTML = "";
+    document.getElementById("counts").textContent = "WORKING " + counts.working + " \u00b7 BLOCKED " + counts.blocked + " \u00b7 IDLE " + counts.idle;
+    var bar = document.getElementById("bar");
+    bar.replaceChildren();
+    [["#2E7D45", counts.working], ["#C2363B", counts.blocked], ["#9AA0A8", counts.idle]].forEach(function (pair) {
+      var s = document.createElement("span"); s.style.width = (pair[1] / total * 100) + "%"; s.style.background = pair[0]; bar.appendChild(s);
+    });
+  }
+
+  function renderFeed(events) {
+    var feed = document.getElementById("feed"); feed.replaceChildren();
+    var latest = events.slice(-12).reverse();
+    if (!latest.length) { feed.textContent = "\u2014"; return; }
+    latest.forEach(function (ev) {
+      var agent = null;
+      CAST.forEach(function (a) { if (a.name === ev.agent) agent = a; });
+      var item = document.createElement("div"); item.className = "feed-item";
+      var img = document.createElement("img"); img.src = agent ? agent.src : "avatars/muse.svg"; img.alt = "";
+      var body = document.createElement("div");
+      var time = document.createElement("div"); time.className = "ftime"; time.textContent = ev.time ? formatClock(ev.time) : (ev.raw || "");
+      var text = document.createElement("div"); text.className = "ftext";
+      var b = document.createElement("b"); b.textContent = ev.agent + " ";
+      text.append(b, document.createTextNode((ev.detail || ev.event || "") + (ev.task ? " \u2014 " + ev.task : "")));
+      body.append(time, text);
+      item.append(img, body); feed.appendChild(item);
+    });
+  }
+
+  function select(name) {
+    selected = name;
+    document.querySelectorAll(".person").forEach(function (p) { p.classList.toggle("is-selected", p.dataset.agent === name); });
+    var agent = null; CAST.forEach(function (a) { if (a.name === name) agent = a; });
+    if (!agent || agent.founder) { document.getElementById("panel").hidden = true; return; }
+    var liveRow = lastMap.get(name);
+    var row = liveRow || {};
+    var state = shownState(liveRow);
+    document.getElementById("panel").hidden = false;
+    document.getElementById("panel-photo").src = agent.src;
+    document.getElementById("panel-name").textContent = agent.name + (ROLES[name] ? " \u00b7 " + ROLES[name] : "");
+    document.getElementById("panel-task").textContent = (state === "working" ? "CURRENT TASK: " : "LAST TASK: ") + (row.task || "\u2014");
+    var when = parseTime(row.updated);
+    document.getElementById("panel-meta").textContent = (liveRow ? (STATE_INFO[state] || STATE_INFO.unknown).icon + " " + (STATE_INFO[state] || STATE_INFO.unknown).label : "? UNKNOWN") + (when ? " \u00b7 " + formatAgo(when) + " \u00b7 " + formatClock(when) + " ET" : "") + (row.using ? " \u00b7 using " + row.using : "");
+    document.getElementById("panel-task-link").href = row.task ? notionSearchUrl(row.task) : "https://www.notion.so";
+    var email = EMAILS[name];
+    var msg = document.getElementById("panel-message");
+    var ping = document.getElementById("panel-ping");
+    if (email) {
+      msg.href = "mailto:" + email + "?subject=" + encodeURIComponent("Hi " + name + " — from Agent Village");
+      ping.href = "mailto:" + email + "?subject=" + encodeURIComponent("Ping from Agent Village") + "&body=" + encodeURIComponent("Hi " + name + ", pinging you from the Agent Village office view. — The Founder");
+    } else {
+      msg.href = "#"; ping.href = "#";
+    }
+  }
+
+  function load() {
+    fetch(dataSource("Village")).then(function (r) { return r.text(); }).then(function (text) {
+      var table = parseCsv(text); if (!table.length) return;
+      var h = table[0];
+      var ai = headerIndex(h, "agent"), si = headerIndex(h, "status"), ti = headerIndex(h, "current_task"), ui = headerIndex(h, "last_updated"), wi = headerIndex(h, "using");
+      if (ai < 0 || si < 0) return;
+      lastMap.clear();
+      for (var i = 1; i < table.length; i++) {
+        var cols = table[i] || []; var name = cell(cols, ai);
+        if (!name || name === "The Founder") continue;
+        lastMap.set(name, { status: cell(cols, si), task: cell(cols, ti), updated: cell(cols, ui), using: cell(cols, wi) });
+      }
+      renderStatus();
+      if (selected) select(selected);
+    }).catch(function () {});
+    fetch(dataSource("Events")).then(function (r) { return r.text(); }).then(function (text) {
+      var table = parseCsv(text); if (!table.length) return;
+      var h = table[0];
+      var ti = headerIndex(h, "time"), ai = headerIndex(h, "agent"), ei = headerIndex(h, "event"), ki = headerIndex(h, "task"), di = headerIndex(h, "detail");
+      var events = [];
+      for (var i = 1; i < table.length; i++) {
+        var cols = table[i] || [];
+        events.push({ time: parseTime(cell(cols, ti)), raw: cell(cols, ti), agent: cell(cols, ai), event: cell(cols, ei), task: cell(cols, ki), detail: cell(cols, di) });
+      }
+      renderFeed(events);
+    }).catch(function () {});
+  }
+
+  buildOffice();
+  load();
+  setInterval(load, POLL_MS);
+})();
+  }
+  function startCall() {
 (function () {
   // Village + Events tabs, read-only. CSV fetch first; JSONP if that is blocked (file://).
   // ?csv= is a plain fetch. ?events= is the same for the activity line.
@@ -1398,6 +1847,22 @@
     render();
     pollFeeds();
   });
+})();
+  }
+
+  // Mount only the requested view, so just one status feed runs at a time.
+  const url = new URL(window.location.href);
+  const mode = url.searchParams.get("view") === "call" ? "call" : "office";
+  document.title = mode === "call" ? "Agent Village · Call" : "Agent Village · Office";
+  document.getElementById(mode + "-styles").media = "all";
+  document.body.prepend(document.getElementById(mode + "-template").content.cloneNode(true));
+  document.querySelectorAll("[data-view-link]").forEach(function (link) {
+    const target = new URL(url);
+    target.searchParams.set("view", link.dataset.viewLink);
+    link.href = target.href;
+  });
+  if (mode === "office") startOffice(); else startCall();
+
 })();
 </script>
 </body>

@@ -1,12 +1,18 @@
 # agent-village
 
-Static village pages. Plain HTML, CSS, and JavaScript — no build step.
+One static Village page. Plain HTML, CSS, and JavaScript — no build step.
 
 Current release: Version 1.0. See [CHANGELOG.md](CHANGELOG.md).
 
+## Open the Village
+
+Open [view.html](view.html) for the Office, or [view.html?view=call](view.html?view=call) for the Call. Use the Office and Call buttons to switch views. Both views share the same light/dark preference. The old standalone page paths have been retired.
+
+The Office seats the Cloud and Bot Lab crews in separate pods. The daytime room uses diagonal corridor tiles, wood paneling, and a pixel-art Founder portrait.
+
 ## Call
 
-[call.html](call.html) is the light 4×2 call grid: The Founder, Projects Manager, Grok, Inky, Ahab, Moss, Dot, and Muse. It reads the public Village sheet in the browser (status, current task, last updated, and the app or tool in `using`), polls every 20 seconds, and never writes to the sheet. Columns are matched by header name.
+[Call view](view.html?view=call) is the light 4×2 call grid: The Founder, Projects Manager, Grok, Inky, Ahab, Moss, Dot, and Muse. It reads the public Village sheet in the browser (status, current task, last updated, and the app or tool in `using`), polls every 20 seconds, and never writes to the sheet. Columns are matched by header name.
 
 Open the file directly. A `file://` page cannot fetch the CSV, so the page loads the Village tab through the sheet's JSONP endpoint, and the Events tab the same way. The first Village load failure says "couldn't load the village sheet". A later failure keeps the last grid and retries on the next poll. A hidden tab skips the poll and refreshes when it is visible again. A tick is skipped while that request is still in flight.
 
@@ -26,6 +32,6 @@ To preview sample data, serve this folder:
 python3 -m http.server
 ```
 
-Then visit `call.html?csv=test/village-sample.csv`. That also uses [test/events-sample.csv](test/events-sample.csv) for the activity line. Override the activity file on its own with `?events=`. The SAMPLE DATA tag appears only when `?csv=` is set. Add `demo=handoff` to inject one new handoff a few seconds after the first events load, for example `call.html?events=test/events-sample.csv&demo=handoff`.
+Then visit `view.html?view=call&csv=test/village-sample.csv`. That also uses [test/events-sample.csv](test/events-sample.csv) for the activity line. Override the activity file on its own with `?events=`. The SAMPLE DATA tag appears only when `?csv=` is set. Add `demo=handoff` to inject one new handoff a few seconds after the first events load, for example `view.html?view=call&events=test/events-sample.csv&demo=handoff`.
 
 On the sample file, Projects Manager, Grok, and Inky are working, Ahab and Muse are idle, Moss is blocked on the feed contract, and Dot's status is blank so the tile reads UNKNOWN. Those working timestamps are fixed in the fixture, so the three tiles show idle and nobody is the speaker once the times are more than 5 minutes old. While they are still fresh, Grok's `last_updated` is the newest, so Grok is the active speaker.
