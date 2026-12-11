@@ -90,10 +90,9 @@
   .slot {
     position: relative;
     min-width: 0;
-    aspect-ratio: 375 / 357;
+    aspect-ratio: 375 / 248;
     container-type: inline-size;
   }
-  body.has-panel .slot { aspect-ratio: 375 / 248; }
   .tile {
     display: block;
     width: 100%;
@@ -153,12 +152,11 @@
     position: absolute;
     left: 50%;
     top: calc(50% - 6px);
-    width: calc(100cqi * 280 / 375);
+    width: calc(100cqi * 190 / 375);
     aspect-ratio: 1;
     transform: translate(-50%, -50%);
     z-index: 1;
   }
-  body.has-panel .avatar { width: calc(100cqi * 190 / 375); }
   .avatar img {
     display: block;
     width: 100%;
@@ -393,8 +391,12 @@
     font-size: 11px;
     color: #FFE2CC;
   }
-  .btn[aria-disabled="true"] { cursor: default; }
-  .btn:focus-visible {
+  .btn[aria-disabled="true"],
+  .rbtn[aria-disabled="true"],
+  .hangup[aria-disabled="true"] { cursor: default; }
+  .btn:focus-visible,
+  .rbtn:focus-visible,
+  .hangup:focus-visible {
     outline: 2px solid rgba(8, 32, 64, .55);
     outline-offset: 2px;
   }
@@ -419,6 +421,47 @@
     flex: none;
   }
   .ticker-line { min-width: 0; }
+  .toolbar {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    z-index: 20;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    background: #fff;
+    border-radius: 999px;
+    box-shadow: 0 6px 24px rgba(13, 13, 13, .10), 0 1px 3px rgba(13, 13, 13, .04);
+  }
+  .rbtn, .hangup {
+    border: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+  .rbtn {
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    background: #F1F1EF;
+  }
+  .divider {
+    width: 1px;
+    height: 28px;
+    background: #E3E3E0;
+    flex: none;
+  }
+  .hangup {
+    width: 88px;
+    height: 48px;
+    border-radius: 999px;
+    background: #EA4335;
+  }
   noscript .note { display: block; padding: 12px 24px; }
   @container (max-width: 210px) {
     .name { font-size: 13px; left: 12px; bottom: 10px; gap: 4px; }
@@ -446,6 +489,7 @@
       flex: 1 1 auto;
       min-height: 0;
       overflow: auto;
+      margin-bottom: 82px;
       padding-bottom: 16px;
     }
     .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -471,7 +515,20 @@
     .sub { flex-basis: 100%; line-height: 1.3; }
   }
   @media (max-width: 520px) {
-  </style>
+    .toolbar {
+      gap: 4px;
+      padding: 6px;
+      height: 52px;
+      bottom: 10px;
+    }
+    .rbtn { width: 36px; height: 36px; }
+    .rbtn svg { width: 18px; height: 18px; }
+    .hangup { width: 56px; height: 36px; }
+    .hangup svg { width: 22px; height: 22px; }
+    .divider { height: 22px; }
+    .stage { margin-bottom: 72px; }
+  }
+</style>
 </head>
 <body>
 <header class="top">
@@ -498,7 +555,7 @@
         </div>
         <div class="fields">
           <div class="field field-task">
-            <div class="field-label" id="field-task-label">CURRENT TASK</div>
+            <div class="field-label">CURRENT TASK</div>
             <div class="field-value" id="field-task"></div>
           </div>
           <div class="field field-using">
@@ -525,6 +582,16 @@
     </div>
     <div class="ticker" id="ticker"><span class="ticker-label">ACTIVITY</span><span class="ticker-line">—</span></div>
   </section>
+</div>
+<div class="toolbar" role="toolbar" aria-label="Call controls">
+  <button type="button" class="rbtn" aria-disabled="true" title="Coming soon" aria-label="Mic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2B2D31" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></button>
+  <button type="button" class="rbtn" aria-disabled="true" title="Coming soon" aria-label="Camera"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2B2D31" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button>
+  <button type="button" class="rbtn" aria-disabled="true" title="Coming soon" aria-label="Share screen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2B2D31" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M12 3v9"/><path d="m8.5 6.5 3.5-3.5 3.5 3.5"/></svg></button>
+  <button type="button" class="rbtn" aria-disabled="true" title="Coming soon" aria-label="Chat"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2B2D31" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
+  <button type="button" class="rbtn" aria-disabled="true" title="Coming soon" aria-label="Participants"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2B2D31" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></button>
+  <button type="button" class="rbtn" aria-disabled="true" title="Coming soon" aria-label="More"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2B2D31" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3" fill="#2B2D31" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="#2B2D31" stroke="none"/><circle cx="19" cy="12" r="1.3" fill="#2B2D31" stroke="none"/></svg></button>
+  <div class="divider" aria-hidden="true"></div>
+  <button type="button" class="hangup" aria-disabled="true" title="Coming soon" aria-label="Hang up"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.18-.29-.43-.29-.71 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 0 0-2.67-1.85 1 1 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z" fill="#fff"/></svg></button>
 </div>
 <noscript><p class="note">JavaScript is required to load the call.</p></noscript>
 <script>
@@ -589,7 +656,6 @@
   var panelBadge = document.getElementById("panel-badge");
   var speakerMark = document.getElementById("speaker-mark");
   var taskEl = document.getElementById("field-task");
-  var taskLabelEl = document.getElementById("field-task-label");
   var usingEl = document.getElementById("field-using");
   var timeEl = document.getElementById("field-time");
   var blockedEl = document.getElementById("field-blocked");
@@ -814,9 +880,6 @@
       panelBadge.dataset.state = state;
     }
     speakerMark.hidden = selected !== currentSpeaker;
-    // When the agent is not currently working, the sheet task is their
-    // last logged task, not a current one — label it as such.
-    if (taskLabelEl) taskLabelEl.textContent = state === "working" ? "CURRENT TASK" : "LAST TASK";
     setPhrase(taskEl, row.task);
     setPhrase(usingEl, row.using);
     var when = parseTime(row.updated);
