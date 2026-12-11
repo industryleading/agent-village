@@ -31,18 +31,19 @@
   main { display: flex; gap: 16px; padding: 16px 20px; flex: 1; min-height: 0; overflow: hidden; align-items: stretch; }
   .office-wrap { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 16px; }
   /* 2D office room, after Inky's mockup: wall, floor, pods. Floor is a little coloured checkerboard. */
-  .office { flex: 1; min-height: 0; overflow: auto; background: repeating-conic-gradient(var(--floor) 0% 25%, var(--floor2) 0% 50%) 0 0 / 48px 48px; border: 1px solid var(--border); border-radius: 20px; padding: 16px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto minmax(min-content, 1fr) auto; gap: 12px; }
+  .office { flex: 1; min-height: 0; overflow: auto; background: repeating-conic-gradient(var(--floor) 0% 25%, var(--floor2) 0% 50%) 0 0 / 48px 48px; border: 1px solid var(--border); border-radius: 20px; padding: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto minmax(min-content, 1fr); gap: 12px; }
   .zone { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px; min-height: 0; overflow: hidden; }
   .zone h2 { margin: 0 0 10px; font-size: 12px; letter-spacing: .8px; text-transform: uppercase; color: var(--text-muted); font-family: "IBM Plex Mono", ui-monospace, monospace; }
   .zone-founder { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; }
   .zone-founder .people { width: 100%; justify-content: center; }
   .people { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; }
-  .person { position: relative; border: 0; background: transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 118px; min-height: 146px; padding: 8px 8px 10px; border-radius: 12px; color: var(--ink); overflow: hidden; }
+  .zone:not(.zone-founder) .people { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+  .person { --avatar-size: 96px; --seat-overlap: 20px; --desk-height: 20px; position: relative; border: 0; background: transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; min-height: 156px; padding: 8px 8px 10px; border-radius: 12px; color: var(--ink); overflow: hidden; }
   .person:hover { background: var(--surface-muted); }
   .person.is-selected { outline: 2px solid var(--copper); background: var(--surface-muted); }
-  .person::after { content: ""; position: absolute; z-index: 2; left: 8px; right: 8px; bottom: 66px; height: 28px; border: 2px solid var(--ink); border-radius: 5px 5px 3px 3px; background: var(--desk); box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--desk) 72%, var(--ink)); opacity: .9; }
-  .person img { position: relative; z-index: 1; width: clamp(48px, 8vh, 72px); height: clamp(48px, 8vh, 72px); display: block; }
-  .person .pname { min-height: 16px; font-weight: 600; font-size: 14px; line-height: 1.15; text-align: center; }
+  .person::after { content: ""; position: absolute; z-index: 2; left: 50%; transform: translateX(-50%); width: min(calc(100% - 8px), 112px); top: calc(8px + var(--avatar-size) - var(--seat-overlap)); height: var(--desk-height); border: 2px solid var(--ink); border-radius: 5px 5px 3px 3px; background: var(--desk); box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--desk) 72%, var(--ink)); pointer-events: none; }
+  .person img { position: relative; z-index: 1; width: min(100%, var(--avatar-size)); height: var(--avatar-size); object-fit: contain; display: block; }
+  .person .pname { min-height: 16px; font-weight: 600; font-size: 14px; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
   .person .pname, .person .badge { position: relative; z-index: 3; }
   .badge { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; font-weight: 600; line-height: 1.2; white-space: nowrap; padding: 2px 8px; border-radius: 999px; }
   .st-working { color: #2E7D45; background: #E3EFE6; }
@@ -82,10 +83,12 @@
   .feed-item .ftext { font-size: 14px; line-height: 1.4; }
   .feed-item .ftext b { font-weight: 600; }
   .note { font-size: 12px; color: var(--text-muted); }
+  @media (max-width: 1100px) {
+    .office { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+  }
   @media (max-width: 900px) {
     main { flex-direction: column; }
     aside.side { width: auto; }
-    .office { grid-template-columns: 1fr; grid-template-rows: auto; }
   }
   @media (max-width: 600px) {
     body { overflow: auto; height: auto; min-height: 100vh; }
@@ -97,7 +100,8 @@
     .office { padding: 10px; border-radius: 14px; }
     .office { min-height: 500px; overflow: visible; }
     .people { justify-content: center; gap: 8px; }
-    .person { min-width: 104px; min-height: 136px; }
+    .person { --avatar-size: 76px; --seat-overlap: 16px; --desk-height: 16px; min-height: 128px; padding-inline: 2px; }
+    .person .badge { max-width: 100%; padding-inline: 4px; text-align: center; }
     .panel { border-radius: 14px; padding: 12px; }
     .panel .pinfo { min-width: 0; }
     aside.side { overflow: visible; }
