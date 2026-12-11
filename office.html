@@ -65,12 +65,6 @@
   .counts { display: flex; gap: 16px; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 13px; }
   .bar { height: 8px; border-radius: 999px; background: var(--surface-muted); overflow: hidden; margin: 10px 0; display: flex; }
   .bar span { display: block; height: 100%; }
-  .status-row { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--border); font-size: 14px; }
-  .status-row img { width: 28px; height: 28px; }
-  .status-row .task { color: var(--text-secondary); font-size: 13px; }
-  .task-row { display: flex; gap: 8px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--border); font-size: 14px; }
-  .task-row a { color: var(--ink); text-decoration: none; }
-  .task-row a:hover { text-decoration: underline; }
   .feed { flex: 1; min-height: 0; overflow: auto; }
   .feed-item { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); }
   .feed-item img { width: 32px; height: 32px; flex: none; }
@@ -119,13 +113,7 @@
       <h2>Village status</h2>
       <div class="counts" id="counts"></div>
       <div class="bar" id="bar"></div>
-      <div id="status-list"></div>
       <p class="note" id="status-note">Live from the Village sheet. Working expires after 5 minutes without an update.</p>
-    </section>
-    <section class="card">
-      <h2>Tasks &mdash; Notion</h2>
-      <div id="task-list"></div>
-      <p class="note">Task names come from the Village sheet; Notion is the source of truth for the task itself. Click a task to search it in Notion.</p>
     </section>
     <section class="card feed">
       <h2>Activity feed</h2>
@@ -253,7 +241,6 @@
 
   function renderStatus() {
     var counts = { working: 0, blocked: 0, idle: 0 };
-    var list = document.getElementById("status-list"); list.replaceChildren();
     CAST.forEach(function (agent) {
       if (agent.founder) return;
       var row = lastMap.get(agent.name) || {};
@@ -261,15 +248,6 @@
       if (state === "working") counts.working++;
       else if (state === "blocked") counts.blocked++;
       else counts.idle++;
-      var div = document.createElement("div"); div.className = "status-row";
-      var img = document.createElement("img"); img.src = agent.src; img.alt = "";
-      var mid = document.createElement("div");
-      var name = document.createElement("div"); name.textContent = agent.name + (ROLES[agent.name] ? " \u00b7 " + ROLES[agent.name] : "");
-      var task = document.createElement("div"); task.className = "task"; task.textContent = row.task || "\u2014";
-      mid.append(name, task);
-      var badge = document.createElement("span"); badge.className = "badge st-" + state; badge.textContent = state.toUpperCase();
-      div.append(img, mid, badge);
-      list.appendChild(div);
       var btn = document.querySelector('[data-agent="' + agent.name + '"] .badge');
       if (btn) { btn.className = "badge st-" + state; btn.textContent = state.toUpperCase(); }
     });
@@ -280,17 +258,6 @@
     bar.replaceChildren();
     [["#2E7D45", counts.working], ["#C2363B", counts.blocked], ["#9AA0A8", counts.idle]].forEach(function (pair) {
       var s = document.createElement("span"); s.style.width = (pair[1] / total * 100) + "%"; s.style.background = pair[0]; bar.appendChild(s);
-    });
-    // Tasks card, from the Village sheet.
-    var taskList = document.getElementById("task-list"); taskList.replaceChildren();
-    CAST.forEach(function (agent) {
-      if (agent.founder) return;
-      var row = lastMap.get(agent.name) || {};
-      var div = document.createElement("div"); div.className = "task-row";
-      var badge = document.createElement("span"); badge.className = "badge st-" + shownState(row); badge.textContent = shownState(row).toUpperCase();
-      var a = document.createElement("a"); a.href = row.task ? notionSearchUrl(row.task) : "https://www.notion.so";
-      a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = agent.name + ": " + (row.task || "\u2014");
-      div.append(badge, a); taskList.appendChild(div);
     });
   }
 
