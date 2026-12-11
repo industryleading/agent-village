@@ -557,7 +557,7 @@
         </div>
         <div class="fields">
           <div class="field field-task">
-            <div class="field-label">CURRENT TASK</div>
+            <div class="field-label" id="field-task-label">CURRENT TASK</div>
             <div class="field-value" id="field-task"></div>
           </div>
           <div class="field field-using">
@@ -658,6 +658,7 @@
   var panelBadge = document.getElementById("panel-badge");
   var speakerMark = document.getElementById("speaker-mark");
   var taskEl = document.getElementById("field-task");
+  var taskLabelEl = document.getElementById("field-task-label");
   var usingEl = document.getElementById("field-using");
   var timeEl = document.getElementById("field-time");
   var blockedEl = document.getElementById("field-blocked");
@@ -882,6 +883,9 @@
       panelBadge.dataset.state = state;
     }
     speakerMark.hidden = selected !== currentSpeaker;
+    // When the agent is not currently working, the sheet task is their
+    // last logged task, not a current one — label it as such.
+    if (taskLabelEl) taskLabelEl.textContent = state === "working" ? "CURRENT TASK" : "LAST TASK";
     setPhrase(taskEl, row.task);
     setPhrase(usingEl, row.using);
     var when = parseTime(row.updated);
