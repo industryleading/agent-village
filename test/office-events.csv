@@ -1,0 +1,5 @@
+time,agent,event,task,detail
+2026-12-11T02:55:30Z,Marta,working,Producer review,Office pass started
+2026-12-11T02:54:00Z,Grok,blocked,Waiting on code review,Needs reviewer
+2026-12-11T02:53:00Z,Inky,needs-human,Choose office palette,Founder decision requested
+2026-12-11T02:52:30Z,Wade,heartbeat,Verify mobile layout,Heartbeat received

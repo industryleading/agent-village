@@ -34,20 +34,29 @@
   .office { flex: 1; min-height: 0; overflow: auto; background: repeating-conic-gradient(var(--floor) 0% 25%, var(--floor2) 0% 50%) 0 0 / 48px 48px; border: 1px solid var(--border); border-radius: 20px; padding: 16px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto minmax(min-content, 1fr) auto; gap: 12px; }
   .zone { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px; min-height: 0; overflow: hidden; }
   .zone h2 { margin: 0 0 10px; font-size: 12px; letter-spacing: .8px; text-transform: uppercase; color: var(--text-muted); font-family: "IBM Plex Mono", ui-monospace, monospace; }
-  .zone-founder, .zone-corner { grid-column: 1 / -1; }
-  .people { display: flex; gap: 12px; flex-wrap: wrap; }
-  .person { border: 0; background: transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; border-radius: 12px; color: var(--ink); }
+  .zone-founder { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; }
+  .zone-founder .people { width: 100%; justify-content: center; }
+  .people { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; }
+  .person { position: relative; border: 0; background: transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 118px; min-height: 146px; padding: 8px 8px 10px; border-radius: 12px; color: var(--ink); overflow: hidden; }
   .person:hover { background: var(--surface-muted); }
   .person.is-selected { outline: 2px solid var(--copper); background: var(--surface-muted); }
-  .person img { width: clamp(48px, 8vh, 72px); height: clamp(48px, 8vh, 72px); display: block; }
-  .person .pname { font-weight: 600; font-size: 14px; }
-  .badge { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+  .person::after { content: ""; position: absolute; z-index: 2; left: 8px; right: 8px; bottom: 66px; height: 28px; border: 2px solid var(--ink); border-radius: 5px 5px 3px 3px; background: var(--desk); box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--desk) 72%, var(--ink)); opacity: .9; }
+  .person img { position: relative; z-index: 1; width: clamp(48px, 8vh, 72px); height: clamp(48px, 8vh, 72px); display: block; }
+  .person .pname { min-height: 16px; font-weight: 600; font-size: 14px; line-height: 1.15; text-align: center; }
+  .person .pname, .person .badge { position: relative; z-index: 3; }
+  .badge { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; font-weight: 600; line-height: 1.2; white-space: nowrap; padding: 2px 8px; border-radius: 999px; }
   .st-working { color: #2E7D45; background: #E3EFE6; }
   .st-blocked { color: #C2363B; background: #FBE8F4; }
   .st-idle { color: #6B6F76; background: #F1F1EF; }
+  .st-needs-human { color: #8A4B08; background: #FFF0D5; }
+  .st-unknown { color: #5F6470; background: #E9EBEF; }
+  .st-heartbeat { color: #7B3D8F; background: #F1E4F7; }
   [data-theme="dark"] .st-working { color: #7BD88F; background: #1D3A30; }
   [data-theme="dark"] .st-blocked { color: #FF8A8A; background: #3A2B3D; }
   [data-theme="dark"] .st-idle { color: #C2CEDD; background: #16365E; }
+  [data-theme="dark"] .st-needs-human { color: #FFD38A; background: #3A321F; }
+  [data-theme="dark"] .st-unknown { color: #D3DAE6; background: #24334A; }
+  [data-theme="dark"] .st-heartbeat { color: #E1B8EF; background: #382844; }
   /* Selected agent panel */
   .panel { flex: none; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 16px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; box-shadow: 0 8px 28px var(--shadow); }
   .panel img { width: 72px; height: 72px; }
@@ -55,6 +64,7 @@
   .panel .pinfo h2 { margin: 0; font-size: 22px; }
   .panel .pinfo p { margin: 4px 0 0; color: var(--text-secondary); font-size: 14px; }
   .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; border: 0; background: var(--surface-muted); color: var(--text-strong); font-weight: 600; font-size: 15px; text-decoration: none; cursor: pointer; }
+  .pixel-icon { width: 18px; height: 14px; image-rendering: pixelated; }
   .btn.primary { background: var(--copper); color: #fff; }
   /* Right sidebar: status, tasks, chat-style activity feed */
   aside.side { width: 360px; flex: none; display: flex; flex-direction: column; gap: 16px; min-width: 0; min-height: 0; overflow: hidden; }
@@ -77,6 +87,22 @@
     aside.side { width: auto; }
     .office { grid-template-columns: 1fr; grid-template-rows: auto; }
   }
+  @media (max-width: 600px) {
+    body { overflow: auto; height: auto; min-height: 100vh; }
+    header.top { padding: 10px 12px; flex-wrap: wrap; }
+    header.top .spacer { display: none; }
+    header.top .view-link { margin-left: auto; }
+    main { padding: 10px 12px 16px; gap: 10px; overflow: visible; }
+    .office-wrap { flex: none; }
+    .office { padding: 10px; border-radius: 14px; }
+    .office { min-height: 500px; overflow: visible; }
+    .people { justify-content: center; gap: 8px; }
+    .person { min-width: 104px; min-height: 136px; }
+    .panel { border-radius: 14px; padding: 12px; }
+    .panel .pinfo { min-width: 0; }
+    aside.side { overflow: visible; }
+    .card.feed { max-height: 320px; }
+  }
 </style>
 </head>
 <body>
@@ -91,9 +117,8 @@
   <div class="office-wrap">
     <section class="office" id="office" aria-label="2D office">
       <div class="zone zone-founder"><h2>The Founder&rsquo;s desk</h2><div class="people" id="zone-founder"></div></div>
-      <div class="zone"><h2>Grok Bots pod</h2><div class="people" id="zone-grok"></div></div>
-      <div class="zone"><h2>OpenBots pod</h2><div class="people" id="zone-openbots"></div></div>
-      <div class="zone zone-corner"><h2>Dot &amp; Muse corner</h2><div class="people" id="zone-corner"></div></div>
+      <div class="zone"><h2>The Cloud</h2><div class="people" id="zone-cloud"></div></div>
+      <div class="zone"><h2>Bot-Lab-Desktop</h2><div class="people" id="zone-openbots"></div></div>
     </section>
     <section class="panel" id="panel" hidden>
       <img id="panel-photo" alt="" width="72" height="72">
@@ -103,7 +128,7 @@
         <p id="panel-meta"></p>
       </div>
       <a class="btn primary" id="panel-task-link" href="https://www.notion.so" target="_blank" rel="noopener noreferrer">View task <span class="note">opens Notion</span></a>
-      <a class="btn" id="panel-message" href="#">Message</a>
+      <a class="btn" id="panel-message" href="#"><img class="pixel-icon" src="assets/envelope.svg" alt="">Message</a>
       <a class="btn" id="panel-ping" href="#">Ping</a>
     </section>
   </div>
@@ -125,20 +150,24 @@
   var SHEET_ID = "1ktJ2a4_Y-O-Fa6QMUvo7TZYQpgFpQkI3IZ4I6LtKx6Q";
   var POLL_MS = 20 * 1000;
   var WORKING_STALE_MS = 5 * 60 * 1000;
+  var query = new URLSearchParams(window.location.search);
+  var villageSource = query.get("csv");
+  var eventsSource = query.get("events");
+  var fixtureMode = query.get("fixture") === "1";
   var CAST = [
     { name: "The Founder", src: "avatars/founder.svg", zone: "zone-founder", founder: true },
-    { name: "Projects Manager", src: "avatars/projects-manager.svg", zone: "zone-grok" },
-    { name: "Grok", src: "avatars/grok.svg", zone: "zone-grok" },
-    { name: "Inky", src: "avatars/inky.svg", zone: "zone-grok" },
-    { name: "Ahab", src: "avatars/ahab.svg", zone: "zone-grok" },
+    { name: "Projects Manager", src: "avatars/projects-manager.svg", zone: "zone-cloud" },
+    { name: "Grok", src: "avatars/grok.svg", zone: "zone-cloud" },
+    { name: "Inky", src: "avatars/inky.svg", zone: "zone-cloud" },
+    { name: "Ahab", src: "avatars/ahab.svg", zone: "zone-cloud" },
     { name: "Moss", src: "avatars/moss.svg", zone: "zone-openbots" },
     { name: "Juniper", src: "avatars/juniper.svg", zone: "zone-openbots" },
     { name: "Mira", src: "avatars/mira.svg", zone: "zone-openbots" },
     { name: "Marta", src: "avatars/marta.svg", zone: "zone-openbots" },
     { name: "Pip", src: "avatars/pip.svg", zone: "zone-openbots" },
     { name: "Wade", src: "avatars/wade.svg", zone: "zone-openbots" },
-    { name: "Dot", src: "avatars/dot.svg", zone: "zone-corner" },
-    { name: "Muse", src: "avatars/muse.svg", zone: "zone-corner" }
+    { name: "Dot", src: "avatars/dot.svg", zone: "zone-cloud" },
+    { name: "Muse", src: "avatars/muse.svg", zone: "zone-cloud" }
   ];
   // Email addresses from the CR Industries email chain, for Message / Ping.
   var EMAILS = {
@@ -173,8 +202,22 @@
   var lastMap = new Map();
   var selected = "";
 
+  var STATE_INFO = {
+    working: { label: "WORKING", icon: "●", className: "working" },
+    idle: { label: "IDLE", icon: "Z", className: "idle" },
+    blocked: { label: "BLOCKED", icon: "!", className: "blocked" },
+    "needs-human": { label: "NEEDS HUMAN", icon: "?", className: "needs-human" },
+    unknown: { label: "UNKNOWN", icon: "?", className: "unknown" },
+    heartbeat: { label: "HEARTBEAT", icon: "♥", className: "heartbeat" }
+  };
+
   function sheetCsv(sheet) {
     return "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent(sheet);
+  }
+  function dataSource(sheet) {
+    if (sheet === "Village" && villageSource) return villageSource;
+    if (sheet === "Events" && eventsSource) return eventsSource;
+    return sheetCsv(sheet);
   }
   function parseCsv(text) {
     var rows = [], row = [], field = "", quoted = false, i = 0;
@@ -214,13 +257,17 @@
     return Math.floor(hr / 24) + " d ago";
   }
   function badgeState(status) {
-    var s = String(status || "").trim().toLowerCase();
-    return (s === "working" || s === "blocked" || s === "idle" || s === "sleeping") ? s : "unknown";
+    var s = String(status || "").trim().toLowerCase().replace(/[ _]+/g, "-");
+    if (s === "needs-human" || s === "needs-attention" || s === "human") return "needs-human";
+    if (s === "heartbeat" || s === "alive" || s === "online") return "heartbeat";
+    if (s === "sleeping") return "idle";
+    return STATE_INFO[s] ? s : "unknown";
   }
   function shownState(row) {
-    if (!row) return "untracked";
+    if (!row || !String(row.status || "").trim()) return "unknown";
     var state = badgeState(row.status);
     if (state !== "working") return state;
+    if (fixtureMode) return "working";
     var t = parseTime(row && row.updated);
     if (t == null || Date.now() - t > WORKING_STALE_MS) return "idle";
     return "working";
@@ -237,7 +284,8 @@
       btn.type = "button"; btn.className = "person"; btn.dataset.agent = agent.name;
       var img = document.createElement("img"); img.src = agent.src; img.alt = "";
       var name = document.createElement("span"); name.className = "pname"; name.textContent = agent.name;
-      var badge = document.createElement("span"); badge.className = "badge st-idle"; badge.textContent = agent.founder ? "IDLE" : "NO STATUS";
+      var badge = document.createElement("span"); badge.className = "badge st-unknown"; badge.textContent = agent.founder ? "IDLE" : "? UNKNOWN";
+      badge.setAttribute("aria-label", agent.founder ? "Idle" : "Unknown status");
       btn.append(img, name, badge);
       btn.addEventListener("click", function () { select(agent.name); });
       zone.appendChild(btn);
@@ -252,11 +300,13 @@
       var state = shownState(row);
       if (state === "working") counts.working++;
       else if (state === "blocked") counts.blocked++;
-      else if (state === "idle" || state === "sleeping") counts.idle++;
+      else if (state === "idle") counts.idle++;
       var btn = document.querySelector('[data-agent="' + agent.name + '"] .badge');
       if (btn) {
-        btn.className = "badge st-" + (state === "untracked" ? "idle" : state);
-        btn.textContent = state === "untracked" ? "NO STATUS" : state.toUpperCase();
+        var info = STATE_INFO[state] || STATE_INFO.unknown;
+        btn.className = "badge st-" + info.className;
+        btn.textContent = info.icon + " " + info.label;
+        btn.setAttribute("aria-label", info.label);
       }
     });
     var total = counts.working + counts.blocked + counts.idle || 1;
@@ -301,7 +351,7 @@
     document.getElementById("panel-name").textContent = agent.name + (ROLES[name] ? " \u00b7 " + ROLES[name] : "");
     document.getElementById("panel-task").textContent = (state === "working" ? "CURRENT TASK: " : "LAST TASK: ") + (row.task || "\u2014");
     var when = parseTime(row.updated);
-    document.getElementById("panel-meta").textContent = (liveRow ? state.toUpperCase() : "NO LIVE STATUS YET") + (when ? " \u00b7 " + formatAgo(when) + " \u00b7 " + formatClock(when) + " ET" : "") + (row.using ? " \u00b7 using " + row.using : "");
+    document.getElementById("panel-meta").textContent = (liveRow ? (STATE_INFO[state] || STATE_INFO.unknown).icon + " " + (STATE_INFO[state] || STATE_INFO.unknown).label : "? UNKNOWN") + (when ? " \u00b7 " + formatAgo(when) + " \u00b7 " + formatClock(when) + " ET" : "") + (row.using ? " \u00b7 using " + row.using : "");
     document.getElementById("panel-task-link").href = row.task ? notionSearchUrl(row.task) : "https://www.notion.so";
     var email = EMAILS[name];
     var msg = document.getElementById("panel-message");
@@ -315,7 +365,7 @@
   }
 
   function load() {
-    fetch(sheetCsv("Village")).then(function (r) { return r.text(); }).then(function (text) {
+    fetch(dataSource("Village")).then(function (r) { return r.text(); }).then(function (text) {
       var table = parseCsv(text); if (!table.length) return;
       var h = table[0];
       var ai = headerIndex(h, "agent"), si = headerIndex(h, "status"), ti = headerIndex(h, "current_task"), ui = headerIndex(h, "last_updated"), wi = headerIndex(h, "using");
@@ -329,7 +379,7 @@
       renderStatus();
       if (selected) select(selected);
     }).catch(function () {});
-    fetch(sheetCsv("Events")).then(function (r) { return r.text(); }).then(function (text) {
+    fetch(dataSource("Events")).then(function (r) { return r.text(); }).then(function (text) {
       var table = parseCsv(text); if (!table.length) return;
       var h = table[0];
       var ti = headerIndex(h, "time"), ai = headerIndex(h, "agent"), ei = headerIndex(h, "event"), ki = headerIndex(h, "task"), di = headerIndex(h, "detail");
@@ -349,3 +399,4 @@
 </script>
 </body>
 </html>
+

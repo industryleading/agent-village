@@ -1,0 +1,12 @@
+agent,status,current_task,last_updated,using
+Projects Manager,working,Review office seating,2026-12-11T02:55:00Z,Notion
+Grok,blocked,Waiting on code review,2026-12-11T02:54:00Z,GitHub
+Inky,needs-human,Choose office palette,2026-12-11T02:53:00Z,Canva
+Ahab,heartbeat,Waiting for next check,2026-12-11T02:52:00Z,Tester
+Moss,idle,Coordinate handoff,2026-12-11T02:51:00Z,OpenBot
+Mira,,Draft mobile layout,2026-12-11T02:50:00Z,Canva
+Marta,working,Producer review,2026-12-11T02:55:30Z,Notion
+Pip,blocked,Waiting for fixture data,2026-12-11T02:49:00Z,Sheets
+Wade,heartbeat,Verify mobile layout,2026-12-11T02:52:30Z,Browser
+Dot,idle,Maintain village scripts,2026-12-11T02:48:00Z,Shell
+Muse,needs-human,Confirm communication copy,2026-12-11T02:47:00Z,Mail
